@@ -1,8 +1,7 @@
-import { runMigrations } from "stripe-replit-sync";
 import { pool } from "@workspace/db";
 import type Stripe from "stripe";
 import { logger } from "./logger";
-import { getStripeSync, getUncachableStripeClient } from "./stripeClient";
+import { getStripeWebhookSecret, getUncachableStripeClient } from "./stripeClient";
 
 export type StripeOffering = {
   activity: string;
@@ -136,25 +135,15 @@ export async function processStripeWebhook(
   signature: string,
 ): Promise<void> {
   if (!Buffer.isBuffer(payload)) {
-    throw new Error("Stripe webhook body must be a raw Buffer.");
+    throw new Error("Le corps du webhook Stripe doit être un Buffer.");
   }
-  const sync = await getStripeSync();
-  await sync.processWebhook(payload, signature);
-}
-
-export async function initializeStripeSync() {
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) throw new Error("DATABASE_URL is required for Stripe sync.");
-
-  await runMigrations({ databaseUrl });
-  const sync = await getStripeSync();
-  const domain =
-    process.env.NODE_ENV === "production"
-      ? process.env.REPLIT_DOMAINS?.split(",")[0]?.trim()
-      : process.env.REPLIT_DEV_DOMAIN;
-  if (domain) {
-    await sync.findOrCreateManagedWebhook(`https://${domain}/api/stripe/webhook`);
+  const stripe = await getUncachableStripeClient();
+  const event = stripe.webhooks.constructEvent(payload, signature, getStripeWebhookSecret());
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const bookingId = session.metadata?.bookingId ?? session.client_reference_id;
+    if (!bookingId) throw new Error("Réservation absente des métadonnées Stripe.");
+    const { processPaidCheckoutSession } = await import("./bookingService");
+    await processPaidCheckoutSession(bookingId, session);
   }
-  await sync.syncBackfill({ object: "all" });
-  logger.info("Stripe sync is initialized");
 }

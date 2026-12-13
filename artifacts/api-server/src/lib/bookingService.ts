@@ -25,7 +25,7 @@ const siteLabels: Record<Site, string> = {
 const activityNames: Record<Activity, string> = {
   baptism: "Baptême de plongée",
   snorkeling: "Randonnée palmée",
-  exploration: "Exploration · matériel inclus",
+  exploration: "Exploration – matériel inclus",
   training: "Formation",
 };
 
@@ -357,7 +357,7 @@ async function readBooking(
               THEN CASE o.activity
                 WHEN 'baptism' THEN 'Baptême de plongée'
                 WHEN 'snorkeling' THEN 'Randonnée palmée'
-                WHEN 'exploration' THEN 'Exploration · matériel inclus'
+                WHEN 'exploration' THEN 'Exploration – matériel inclus'
                 ELSE 'Formation'
               END
               ELSE CASE o.training_program
@@ -419,6 +419,15 @@ function validateParticipants(
   }
   if (option.activity === "baptism" && participants.length !== 1) {
     throw new BookingError("Un baptême est limité à une personne par créneau.");
+  }
+  if (
+    option.minimum_age !== null &&
+    participants.some((person) => person.age === null || person.age < option.minimum_age!)
+  ) {
+    throw new BookingError(
+      `Cette activité est réservée aux personnes de ${option.minimum_age} ans et plus.`,
+      400,
+    );
   }
   if (
     option.activity === "snorkeling" &&
@@ -900,4 +909,12 @@ export async function reconcilePendingBookings() {
       );
     }
   }
+}
+
+
+export async function processPaidCheckoutSession(
+  bookingId: string,
+  session: Stripe.Checkout.Session,
+) {
+  return settlePaidSession(bookingId, session);
 }

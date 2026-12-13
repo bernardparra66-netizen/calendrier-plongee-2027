@@ -6,14 +6,16 @@ import {
   GetBookingAvailabilityResponse,
   GetBookingConfirmationBody,
   GetBookingConfirmationResponse,
+  type BookingCheckoutInput,
+  type BookingConfirmationInput,
 } from "@workspace/api-zod";
-import { logger } from "../lib/logger";
+import { logger } from "./lib/logger";
 import {
   BookingError,
   confirmBookingPayment,
   createBookingHold,
   listAvailability,
-} from "../lib/bookingService";
+} from "./lib/bookingService";
 
 const router: IRouter = Router();
 
@@ -98,13 +100,19 @@ router.post("/booking/checkout", async (req, res) => {
   }
 
   try {
+    const body = parsed.data as BookingCheckoutInput;
     const result = await createBookingHold({
-      slotId: parsed.data.slotId,
-      optionId: parsed.data.optionId,
-      promoCode: parsed.data.promoCode,
+      slotId: body.slotId,
+      optionId: body.optionId,
+      promoCode: body.promoCode,
       appUrl: getAppBaseUrl(req),
-      participants: parsed.data.participants.map((person) => ({
-        ...person,
+      participants: body.participants.map((person) => ({
+        firstName: person.firstName,
+        lastName: person.lastName,
+        phone: person.phone,
+        email: person.email,
+        clothingSize: person.clothingSize,
+        finSize: person.finSize,
         age: person.age ?? null,
       })),
     });
@@ -121,7 +129,12 @@ router.post("/booking/confirm", async (req, res) => {
     return;
   }
   try {
-    const confirmation = await confirmBookingPayment(parsed.data);
+    const body = parsed.data as BookingConfirmationInput;
+    const confirmation = await confirmBookingPayment({
+      bookingId: body.bookingId,
+      token: body.token,
+      sessionId: body.sessionId,
+    });
     res.json(GetBookingConfirmationResponse.parse(confirmation));
   } catch (error) {
     respondWithError(res, error);
