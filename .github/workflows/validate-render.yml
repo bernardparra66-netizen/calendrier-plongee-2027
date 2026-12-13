@@ -61,6 +61,11 @@ jobs:
           done
           node --input-type=module <<'NODE'
           const base = "http://127.0.0.1:10000";
+          const homeResponse = await fetch(base + "/");
+          const homeHtml = await homeResponse.text();
+          if (!homeResponse.ok || !homeHtml.includes("Les Immersions")) throw new Error("Le calendrier web n'est pas servi par Express.");
+          const confirmationResponse = await fetch(base + "/confirmation");
+          if (!confirmationResponse.ok || !(await confirmationResponse.text()).includes("Les Immersions")) throw new Error("La page de retour Stripe n'est pas servie.");
           const get = async (path) => {
             const response = await fetch(base + path);
             if (!response.ok) throw new Error(`${path}: HTTP ${response.status} ${await response.text()}`);
