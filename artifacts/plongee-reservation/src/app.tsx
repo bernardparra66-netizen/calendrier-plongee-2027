@@ -1,5 +1,3 @@
-fichier app ouvert
-
 import { useEffect, useMemo, useState } from "react";
 
 type Participant = {
