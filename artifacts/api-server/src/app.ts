@@ -1,5 +1,6 @@
 import express from "express";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
 import healthRouter from "./health";
@@ -50,7 +51,8 @@ app.use("/api", healthRouter);
 app.use("/api", bookingRouter);
 app.use("/api", adminRouter);
 
-const frontendDirectory = path.resolve(process.cwd(), "artifacts/plongee-reservation/dist");
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+const frontendDirectory = path.resolve(serverDirectory, "../../plongee-reservation/dist");
 app.use(express.static(frontendDirectory));
 app.use((req, res, next) => {
   if (req.method === "GET" && !req.path.startsWith("/api/")) {
