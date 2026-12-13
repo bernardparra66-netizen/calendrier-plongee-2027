@@ -910,3 +910,11 @@ export async function reconcilePendingBookings() {
     }
   }
 }
+
+
+export async function processPaidCheckoutSession(
+  bookingId: string,
+  session: Stripe.Checkout.Session,
+) {
+  return settlePaidSession(bookingId, session);
+}
