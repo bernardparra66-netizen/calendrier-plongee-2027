@@ -213,7 +213,9 @@ export default function App() {
         !person.phone.trim() ||
         !person.email.trim() ||
         !person.clothingSize.trim() ||
-        !person.finSize.trim()
+        !person.finSize.trim() ||
+        (selectedOption.minimumAge !== null &&
+          (person.age === null || person.age < selectedOption.minimumAge))
       ) {
         setError("Merci de remplir tous les champs obligatoires.");
         return;
@@ -460,7 +462,7 @@ export default function App() {
                 }
               />
 
-              <label style={styles.label}>Âge</label>
+              <label style={styles.label}>Âge{selectedOption?.minimumAge !== null && selectedOption?.minimumAge !== undefined ? " *" : ""}</label>
               <input
                 style={styles.input}
                 type="number"
