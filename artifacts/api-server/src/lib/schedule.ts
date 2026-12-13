@@ -1,146 +1,116 @@
-import { and, eq, gte, lte, sql } from "drizzle-orm";
-import { db, diveSlotOptions, diveSlots } from "@workspace/db";
+import { pool } from "@workspace/db";
 import { logger } from "./logger";
 
 const seasonStart = "2027-06-01";
 const seasonEnd = "2027-09-30";
-
 const trainingPrograms = [
-  { program: "decouverte", priceCents: 12_900 },
-  { program: "pe12", priceCents: 23_800 },
-  { program: "pe12-to-n1", priceCents: 26_900 },
-  { program: "niveau1", priceCents: 43_500 },
-  { program: "technique", priceCents: 7_900 },
+  { program: "decouverte", priceCents: 12_900, capacity: 2 },
+  { program: "pe12", priceCents: 23_800, capacity: 4 },
+  { program: "pe12-to-n1", priceCents: 26_900, capacity: 4 },
+  { program: "niveau1", priceCents: 43_500, capacity: 4 },
+  { program: "technique", priceCents: 7_900, capacity: 4 },
 ] as const;
 
-function timeLabel(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:00`;
-}
+type Slot = { id: string; service_date: string; site: "racou" | "peyrefite"; start_time: string };
 
 function dateRange() {
   const dates: string[] = [];
-  const start = new Date(`${seasonStart}T12:00:00Z`);
+  const cursor = new Date(`${seasonStart}T12:00:00Z`);
   const end = new Date(`${seasonEnd}T12:00:00Z`);
-  for (const cursor = new Date(start); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+  for (; cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
     dates.push(cursor.toISOString().slice(0, 10));
   }
   return dates;
 }
 
+function timeLabel(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
+}
+
 export async function seedSeasonSchedule() {
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('plongee-season-2027'))`);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('plongee-season-2027'))");
 
-    const existing = await tx
-      .select({ id: diveSlotOptions.id })
-      .from(diveSlotOptions)
-      .limit(1);
-    if (existing.length) {
-      logger.info("2027 diving schedule already initialized");
-      return;
-    }
-
-    const definitions: Array<{
-      serviceDate: string;
-      site: "racou" | "peyrefite";
-      startTime: string;
-    }> = [];
-
-    for (const serviceDate of dateRange()) {
-      const weekday = new Date(`${serviceDate}T12:00:00Z`).getUTCDay();
-      if (weekday !== 2 && weekday !== 4 && weekday !== 5) continue;
+    const slotValues: unknown[] = [];
+    const slotRows: string[] = [];
+    for (const date of dateRange()) {
+      const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+      if (![2, 4, 5].includes(weekday)) continue;
       const site = weekday === 2 ? "racou" : "peyrefite";
-      for (let minute = 9 * 60; minute <= 12 * 60; minute += 30) {
-        definitions.push({ serviceDate, site, startTime: timeLabel(minute) });
+      const times = Array.from({ length: 7 }, (_, index) => timeLabel(9 * 60 + index * 30));
+      times.push("13:00:00");
+      for (const time of times) {
+        const offset = slotValues.length;
+        slotValues.push(date, site, time);
+        slotRows.push(`($${offset + 1}::date, $${offset + 2}, $${offset + 3}::time)`);
       }
-      definitions.push({ serviceDate, site, startTime: "13:00:00" });
+    }
+    for (let start = 0; start < slotRows.length; start += 250) {
+      const rows = slotRows.slice(start, start + 250);
+      const values = slotValues.slice(start * 3, (start + rows.length) * 3);
+      const placeholders = rows.map((row, i) => {
+        const base = i * 3 + 1;
+        return `($${base}::date, $${base + 1}, $${base + 2}::time)`;
+      });
+      await client.query(
+        `INSERT INTO dive_slots (service_date, site, start_time) VALUES ${placeholders.join(",")} ON CONFLICT (service_date, site, start_time) DO NOTHING`,
+        values,
+      );
     }
 
-    await tx.insert(diveSlots).values(definitions).onConflictDoNothing();
-    const seededSlots = await tx
-      .select({
-        id: diveSlots.id,
-        serviceDate: diveSlots.serviceDate,
-        site: diveSlots.site,
-        startTime: diveSlots.startTime,
-      })
-      .from(diveSlots)
-      .where(
-        and(
-          gte(diveSlots.serviceDate, seasonStart),
-          lte(diveSlots.serviceDate, seasonEnd),
-        ),
-      );
+    const slots = await client.query<Slot>(
+      `SELECT id, service_date::text, site, start_time::text
+         FROM dive_slots
+        WHERE service_date >= $1 AND service_date <= $2
+        ORDER BY service_date, start_time`,
+      [seasonStart, seasonEnd],
+    );
 
-    const options = [];
-    for (const slot of seededSlots) {
-      const startTime = slot.startTime.slice(0, 5);
-      const weekday = new Date(`${slot.serviceDate}T12:00:00Z`).getUTCDay();
-      const isRacou = slot.site === "racou";
-
-      if (startTime !== "13:00") {
-        options.push({
-          slotId: slot.id,
-          optionKey: "baptism",
-          activity: "baptism" as const,
-          trainingProgram: null,
-          priceCents: 9_900,
-          capacity: 1,
-          durationMinutes: 30,
-          minimumAge: 8,
-        });
-      } else {
-        options.push({
-          slotId: slot.id,
-          optionKey: "snorkeling",
-          activity: "snorkeling" as const,
-          trainingProgram: null,
-          priceCents: 4_900,
-          campingPriceCents: 4_500,
-          capacity: 8,
-          durationMinutes: 60,
-          minimumAge: 7,
-        });
+    const optionRows: Array<{
+      slotId: string; optionKey: string; activity: string; program: string | null;
+      price: number; camping: number | null; capacity: number; duration: number; minimumAge: number | null;
+    }> = [];
+    for (const slot of slots.rows) {
+      const start = slot.start_time.slice(0, 5);
+      const weekday = new Date(`${slot.service_date}T12:00:00Z`).getUTCDay();
+      if (start === "13:00") {
+        optionRows.push({ slotId: slot.id, optionKey: "snorkeling", activity: "snorkeling", program: null, price: 4_900, camping: 4_500, capacity: 8, duration: 60, minimumAge: 7 });
+        continue;
       }
-
-      if (isRacou) continue;
-      if (startTime === "09:00") {
-        options.push({
-          slotId: slot.id,
-          optionKey: "exploration",
-          activity: "exploration" as const,
-          trainingProgram: null,
-          priceCents: 6_900,
-          capacity: 4,
-          durationMinutes: 60,
-          minimumAge: null,
-        });
+      optionRows.push({ slotId: slot.id, optionKey: "baptism", activity: "baptism", program: null, price: 9_900, camping: null, capacity: 1, duration: 30, minimumAge: 8 });
+      if (slot.site === "racou") continue;
+      if (start === "09:00") {
+        optionRows.push({ slotId: slot.id, optionKey: "exploration", activity: "exploration", program: null, price: 6_900, camping: null, capacity: 4, duration: 60, minimumAge: null });
       }
-      if (weekday !== 4 && weekday !== 5) continue;
-      if (startTime === "11:00" || startTime === "12:00") {
+      if ((weekday === 4 || weekday === 5) && (start === "11:00" || start === "12:00")) {
         for (const training of trainingPrograms) {
-          options.push({
-            slotId: slot.id,
-            optionKey: `training:${training.program}`,
-            activity: "training" as const,
-            trainingProgram: training.program,
-            priceCents: training.priceCents,
-            capacity: training.program === "decouverte" ? 2 : 4,
-            durationMinutes: 60,
-            minimumAge: null,
-          });
+          optionRows.push({ slotId: slot.id, optionKey: `training:${training.program}`, activity: "training", program: training.program, price: training.priceCents, camping: null, capacity: training.capacity, duration: 60, minimumAge: null });
         }
       }
     }
 
-    if (options.length) {
-      await tx.insert(diveSlotOptions).values(options).onConflictDoNothing();
+    for (let start = 0; start < optionRows.length; start += 250) {
+      const rows = optionRows.slice(start, start + 250);
+      const values: unknown[] = [];
+      const placeholders = rows.map((row, index) => {
+        const base = index * 9;
+        values.push(row.slotId, row.optionKey, row.activity, row.program, row.price, row.camping, row.capacity, row.duration, row.minimumAge);
+        return `($${base + 1}::uuid, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9})`;
+      });
+      await client.query(
+        `INSERT INTO dive_slot_options (slot_id, option_key, activity, training_program, price_cents, camping_price_cents, capacity, duration_minutes, minimum_age) VALUES ${placeholders.join(",")} ON CONFLICT (slot_id, option_key) DO NOTHING`,
+        values,
+      );
     }
-    logger.info(
-      { slots: seededSlots.length, options: options.length },
-      "Initialized 2027 diving schedule",
-    );
-  });
+
+    await client.query("COMMIT");
+    logger.info({ slots: slots.rowCount, options: optionRows.length }, "Planning 2027 initialisé");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
 }
