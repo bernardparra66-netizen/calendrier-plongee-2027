@@ -25,6 +25,18 @@ type BookingOption = {
   enabled: boolean;
 };
 
+type BookingConfirmation = {
+  bookingId: string;
+  status: string;
+  date: string;
+  siteLabel: string;
+  activityLabel: string;
+  trainingProgram: string | null;
+  startTime: string;
+  participantCount: number;
+  totalCents: number;
+};
+
 type BookingSlot = {
   id: string;
   date: string;
@@ -109,11 +121,16 @@ export default function App() {
   ]);
   const [promoCode, setPromoCode] = useState("");
   const [sending, setSending] = useState(false);
+  const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmationError, setConfirmationError] = useState("");
+  const [paymentCancelled, setPaymentCancelled] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadAvailability() {
+      if (new URLSearchParams(window.location.search).has("bookingId")) return;
       setLoading(true);
       setError("");
       setSelectedSlot(null);
@@ -158,6 +175,50 @@ export default function App() {
       cancelled = true;
     };
   }, [month, site]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("payment") === "cancelled") {
+      setPaymentCancelled(true);
+      return;
+    }
+
+    const bookingId = params.get("bookingId");
+    const token = params.get("token");
+    const sessionId = params.get("session_id");
+    if (!bookingId || !token || !sessionId) return;
+
+    let cancelled = false;
+    async function confirmPayment() {
+      setConfirming(true);
+      setConfirmationError("");
+      try {
+        const response = await fetch("/api/booking/confirm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bookingId, token, sessionId }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "La confirmation du paiement a échoué.");
+        }
+        if (!cancelled) setConfirmation(data as BookingConfirmation);
+      } catch (error) {
+        if (!cancelled) {
+          setConfirmationError(
+            error instanceof Error ? error.message : "La confirmation du paiement a échoué."
+          );
+        }
+      } finally {
+        if (!cancelled) setConfirming(false);
+      }
+    }
+
+    void confirmPayment();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const groupedSlots = useMemo(() => {
     const groups: Record<string, BookingSlot[]> = {};
@@ -267,6 +328,62 @@ export default function App() {
       )
     : 1;
 
+  if (confirming) {
+    return (
+      <main style={styles.page}>
+        <header style={styles.header}>
+          <div style={styles.logo}>🌊</div>
+          <h1 style={styles.title}>Confirmation de réservation</h1>
+        </header>
+        <section style={styles.panel}>
+          <p>Vérification de votre paiement en cours...</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (confirmation) {
+    return (
+      <main style={styles.page}>
+        <header style={styles.header}>
+          <div style={styles.logo}>🌊</div>
+          <h1 style={styles.title}>Réservation confirmée</h1>
+          <p style={styles.subtitle}>Votre paiement a bien été vérifié.</p>
+        </header>
+        <section style={styles.panel}>
+          <h2>{confirmation.activityLabel}</h2>
+          <p><strong>Date :</strong> {formatDate(confirmation.date)}</p>
+          <p><strong>Lieu :</strong> {confirmation.siteLabel}</p>
+          <p><strong>Horaire :</strong> {confirmation.startTime}</p>
+          <p><strong>Participants :</strong> {confirmation.participantCount}</p>
+          <p><strong>Montant réglé :</strong> {euro(confirmation.totalCents)}</p>
+          <p><strong>Référence :</strong> {confirmation.bookingId}</p>
+          <button style={styles.payButton} onClick={() => window.location.assign(window.location.pathname)}>
+            Retour au calendrier
+          </button>
+        </section>
+        <footer style={styles.footer}>Association plongée – Côte Vermeille – Saison 2027</footer>
+      </main>
+    );
+  }
+
+  if (confirmationError) {
+    return (
+      <main style={styles.page}>
+        <header style={styles.header}>
+          <div style={styles.logo}>🌊</div>
+          <h1 style={styles.title}>Confirmation du paiement</h1>
+        </header>
+        <section style={styles.panel}>
+          <p style={styles.error}>{confirmationError}</p>
+          <button style={styles.payButton} onClick={() => window.location.reload()}>
+            Réessayer la confirmation
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main style={styles.page}>
       <header style={styles.header}>
@@ -304,6 +421,7 @@ export default function App() {
         </select>
 
         {loading && <p>Chargement des disponibilités...</p>}
+        {paymentCancelled && <p style={styles.error}>Le paiement a été annulé. Votre réservation n’a pas été confirmée.</p>}
         {error && <p style={styles.error}>{error}</p>}
 
         {!loading &&
