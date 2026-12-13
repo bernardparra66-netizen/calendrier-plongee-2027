@@ -27,4 +27,4 @@ jobs:
       - name: Build API server
         run: pnpm --filter @workspace/api-server build
       - name: Type-check database package
-        run: pnpm --filter @workspace/db exec tsc -p tsconfig.json --noEmit
+        run: pnpm exec tsc -b lib/db --pretty false
