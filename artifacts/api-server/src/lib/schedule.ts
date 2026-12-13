@@ -86,10 +86,10 @@ export async function seedSeasonSchedule() {
           optionKey: "baptism",
           activity: "baptism" as const,
           trainingProgram: null,
-          priceCents: 9_500,
+          priceCents: 9_900,
           capacity: 1,
           durationMinutes: 30,
-          minimumAge: null,
+          minimumAge: 8,
         });
       } else {
         options.push({
@@ -106,7 +106,7 @@ export async function seedSeasonSchedule() {
       }
 
       if (isRacou) continue;
-      if (startTime === "09:00" || startTime === "10:00") {
+      if (startTime === "09:00") {
         options.push({
           slotId: slot.id,
           optionKey: "exploration",
@@ -127,7 +127,7 @@ export async function seedSeasonSchedule() {
             activity: "training" as const,
             trainingProgram: training.program,
             priceCents: training.priceCents,
-            capacity: null,
+            capacity: training.program === "decouverte" ? 2 : 4,
             durationMinutes: 60,
             minimumAge: null,
           });
