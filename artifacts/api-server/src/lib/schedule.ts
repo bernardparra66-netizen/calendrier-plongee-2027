@@ -79,7 +79,7 @@ export async function seedSeasonSchedule() {
         optionRows.push({ slotId: slot.id, optionKey: "snorkeling", activity: "snorkeling", program: null, price: 4_900, camping: 4_500, capacity: 8, duration: 60, minimumAge: 7 });
         continue;
       }
-      optionRows.push({ slotId: slot.id, optionKey: "baptism", activity: "baptism", program: null, price: 9_900, camping: null, capacity: 1, duration: 30, minimumAge: 8 });
+      optionRows.push({ slotId: slot.id, optionKey: "baptism", activity: "baptism", program: null, price: 9_900, camping: 9_500, capacity: 1, duration: 30, minimumAge: 8 });
       if (slot.site === "racou") continue;
       if (start === "09:00") {
         optionRows.push({ slotId: slot.id, optionKey: "exploration", activity: "exploration", program: null, price: 6_900, camping: null, capacity: 4, duration: 60, minimumAge: null });
