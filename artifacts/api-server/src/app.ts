@@ -1,4 +1,5 @@
 import express from "express";
+import path from "node:path";
 import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
 import healthRouter from "./health";
@@ -49,8 +50,16 @@ app.use("/api", healthRouter);
 app.use("/api", bookingRouter);
 app.use("/api", adminRouter);
 
-app.get("/", (_req, res) => {
-  res.status(200).json({ service: "calendrier-plongee-2027", status: "ok" });
+const frontendDirectory = path.resolve(process.cwd(), "artifacts/plongee-reservation/dist");
+app.use(express.static(frontendDirectory));
+app.use((req, res, next) => {
+  if (req.method === "GET" && !req.path.startsWith("/api/")) {
+    res.sendFile(path.join(frontendDirectory, "index.html"), (error) => {
+      if (error) next(error);
+    });
+    return;
+  }
+  next();
 });
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
