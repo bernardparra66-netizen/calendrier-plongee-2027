@@ -11,6 +11,24 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: plongee_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d plongee_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/plongee_test
+      NODE_ENV: test
+      PORT: "10000"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -30,3 +48,37 @@ jobs:
         run: pnpm --filter @workspace/db exec tsc -b tsconfig.json --pretty false
       - name: Type-check API server
         run: pnpm --filter @workspace/api-server exec tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --types node --skipLibCheck src/index.ts
+      - name: Smoke test database, schedule and API
+        run: |
+          pnpm --filter @workspace/api-server start > /tmp/plongee-api.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:10000/api/healthz >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          const base = "http://127.0.0.1:10000";
+          const get = async (path) => {
+            const response = await fetch(base + path);
+            if (!response.ok) throw new Error(`${path}: HTTP ${response.status} ${await response.text()}`);
+            return response.json();
+          };
+          const peyrefite = await get("/api/booking/availability?month=2027-06&site=peyrefite");
+          const racou = await get("/api/booking/availability?month=2027-06&site=racou");
+          const slot = (items, time) => items.find((item) => item.startTime === time);
+          const option = (item, activity) => item?.options.find((entry) => entry.activity === activity);
+          const baptism = option(slot(peyrefite, "09:00"), "baptism");
+          const exploration = option(slot(peyrefite, "09:00"), "exploration");
+          const training = slot(peyrefite, "11:00")?.options.filter((entry) => entry.activity === "training") ?? [];
+          const snorkeling = option(slot(peyrefite, "13:00"), "snorkeling");
+          if (baptism?.priceCents !== 9900 || baptism?.campingPriceCents !== 9500 || baptism?.minimumAge !== 8) throw new Error("Règles de baptême incorrectes.");
+          if (exploration?.priceCents !== 6900 || exploration?.capacity !== 4 || exploration?.activityLabel !== "Exploration – matériel inclus") throw new Error("Règles d’exploration incorrectes.");
+          if (slot(peyrefite, "10:00")?.options.some((entry) => entry.activity === "exploration")) throw new Error("Exploration proposée à 10 h par erreur.");
+          if (training.length !== 5 || training.find((entry) => entry.trainingProgram === "decouverte")?.capacity !== 2 || training.find((entry) => entry.trainingProgram === "pe12")?.capacity !== 4) throw new Error("Capacités des formations incorrectes.");
+          if (snorkeling?.priceCents !== 4900 || snorkeling?.campingPriceCents !== 4500 || snorkeling?.capacity !== 8 || snorkeling?.minimumAge !== 7) throw new Error("Règles de randonnée palmée incorrectes.");
+          if (racou.some((item) => item.options.some((entry) => entry.activity === "exploration" || entry.activity === "training"))) throw new Error("Une activité réservée à Peyrefite apparaît au Racou.");
+          console.log("Contrôle OK : base PostgreSQL, créneaux, tarifs et règles de réservation 2027.");
+          NODE
