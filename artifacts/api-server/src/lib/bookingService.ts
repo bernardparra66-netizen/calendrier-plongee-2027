@@ -25,7 +25,7 @@ const siteLabels: Record<Site, string> = {
 const activityNames: Record<Activity, string> = {
   baptism: "Baptême de plongée",
   snorkeling: "Randonnée palmée",
-  exploration: "Exploration · matériel inclus",
+  exploration: "Exploration – matériel inclus",
   training: "Formation",
 };
 
@@ -357,7 +357,7 @@ async function readBooking(
               THEN CASE o.activity
                 WHEN 'baptism' THEN 'Baptême de plongée'
                 WHEN 'snorkeling' THEN 'Randonnée palmée'
-                WHEN 'exploration' THEN 'Exploration · matériel inclus'
+                WHEN 'exploration' THEN 'Exploration – matériel inclus'
                 ELSE 'Formation'
               END
               ELSE CASE o.training_program
