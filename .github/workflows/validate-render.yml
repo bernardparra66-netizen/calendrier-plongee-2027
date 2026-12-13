@@ -28,3 +28,5 @@ jobs:
         run: pnpm --filter @workspace/api-server build
       - name: Type-check database package
         run: pnpm --filter @workspace/db exec tsc -b tsconfig.json --pretty false
+      - name: Type-check API server
+        run: pnpm --filter @workspace/api-server exec tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --types node --skipLibCheck src/index.ts
