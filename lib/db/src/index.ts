@@ -101,6 +101,32 @@ export async function initializeDatabase(): Promise<void> {
   try {
     await client.query("SELECT pg_advisory_lock(hashtext('plongee-schema-2027'))");
     for (const statement of statements) await client.query(statement);
+
+    // CREATE TABLE IF NOT EXISTS does not upgrade an older table. Check the
+    // complete shape before the booking service starts using the database.
+    const requiredColumns: Record<string, string[]> = {
+      dive_slots: ["id", "service_date", "site", "start_time", "enabled"],
+      dive_slot_options: ["id", "slot_id", "option_key", "activity", "training_program", "price_cents", "camping_price_cents", "capacity", "duration_minutes", "minimum_age", "enabled"],
+      dive_bookings: ["id", "slot_id", "option_id", "status", "participant_count", "total_cents", "checkout_session_id", "payment_intent_id", "access_token_hash", "hold_expires_at", "created_at", "updated_at", "confirmed_at", "cancelled_at"],
+      dive_participants: ["id", "booking_id", "first_name", "last_name", "phone", "email", "clothing_size", "fin_size", "age"],
+      dive_promo_codes: ["id", "code", "enabled", "created_at"],
+      dive_stripe_prices: ["id", "offering_key", "price_cents", "currency", "stripe_product_id", "stripe_price_id", "created_at"],
+    };
+    const schemaResult = await client.query<{ table_name: string; column_name: string }>(
+      "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ANY($1::text[])",
+      [Object.keys(requiredColumns)],
+    );
+    const presentColumns = new Set(
+      schemaResult.rows.map((row) => row.table_name + "." + row.column_name),
+    );
+    const missingColumns = Object.entries(requiredColumns).flatMap(([table, columns]) =>
+      columns.filter((column) => !presentColumns.has(table + "." + column)).map((column) => table + "." + column),
+    );
+    if (missingColumns.length) {
+      throw new Error(
+        "Schéma PostgreSQL incompatible ou ancien. Colonnes manquantes : " + missingColumns.join(", ") + ". Aucune migration automatique n’a été appliquée ; sauvegardez la base et faites vérifier son schéma avant de la connecter.",
+      );
+    }
   } finally {
     await client.query("SELECT pg_advisory_unlock(hashtext('plongee-schema-2027'))").catch(() => undefined);
     client.release();
