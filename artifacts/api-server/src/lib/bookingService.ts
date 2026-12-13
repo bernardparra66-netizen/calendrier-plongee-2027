@@ -421,6 +421,15 @@ function validateParticipants(
     throw new BookingError("Un baptême est limité à une personne par créneau.");
   }
   if (
+    option.minimum_age !== null &&
+    participants.some((person) => person.age === null || person.age < option.minimum_age!)
+  ) {
+    throw new BookingError(
+      `Cette activité est réservée aux personnes de ${option.minimum_age} ans et plus.`,
+      400,
+    );
+  }
+  if (
     option.activity === "snorkeling" &&
     participants.some((person) => (person.age ?? 0) < 7)
   ) {
