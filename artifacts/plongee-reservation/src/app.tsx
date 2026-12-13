@@ -347,8 +347,12 @@ export default function App() {
       <main style={styles.page}>
         <header style={styles.header}>
           <div style={styles.logo}>🌊</div>
-          <h1 style={styles.title}>Réservation confirmée</h1>
-          <p style={styles.subtitle}>Votre paiement a bien été vérifié.</p>
+          <h1 style={styles.title}>{confirmation.status === "confirmed" ? "Réservation confirmée" : "Paiement à vérifier"}</h1>
+          <p style={styles.subtitle}>
+            {confirmation.status === "confirmed"
+              ? "Votre paiement a bien été vérifié."
+              : "La réservation n’est pas encore confirmée. Réessayez dans quelques instants."}
+          </p>
         </header>
         <section style={styles.panel}>
           <h2>{confirmation.activityLabel}</h2>
