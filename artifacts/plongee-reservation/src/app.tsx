@@ -109,6 +109,7 @@ function euro(cents: number) {
 }
 
 export default function App() {
+  const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
   const [month, setMonth] = useState("2027-06");
   const [site, setSite] = useState("racou");
   const [slots, setSlots] = useState<BookingSlot[]>([]);
@@ -330,7 +331,7 @@ export default function App() {
 
   if (confirming) {
     return (
-      <main style={styles.page}>
+      <main style={{ ...styles.page, ...(isEmbed ? styles.embedPage : {}) }}>
         <header style={styles.header}>
           <div style={styles.logo}>🌊</div>
           <h1 style={styles.title}>Confirmation de réservation</h1>
@@ -344,7 +345,7 @@ export default function App() {
 
   if (confirmation) {
     return (
-      <main style={styles.page}>
+      <main style={{ ...styles.page, ...(isEmbed ? styles.embedPage : {}) }}>
         <header style={styles.header}>
           <div style={styles.logo}>🌊</div>
           <h1 style={styles.title}>{confirmation.status === "confirmed" ? "Réservation confirmée" : "Paiement à vérifier"}</h1>
@@ -373,7 +374,7 @@ export default function App() {
 
   if (confirmationError) {
     return (
-      <main style={styles.page}>
+      <main style={{ ...styles.page, ...(isEmbed ? styles.embedPage : {}) }}>
         <header style={styles.header}>
           <div style={styles.logo}>🌊</div>
           <h1 style={styles.title}>Confirmation du paiement</h1>
@@ -389,14 +390,16 @@ export default function App() {
   }
 
   return (
-    <main style={styles.page}>
-      <header style={styles.header}>
-        <div style={styles.logo}>🌊</div>
-        <h1 style={styles.title}>Réservation plongée 2027</h1>
-        <p style={styles.subtitle}>
-          Découvrez les fonds marins de la Côte Vermeille
-        </p>
-      </header>
+    <main style={{ ...styles.page, ...(isEmbed ? styles.embedPage : {}) }}>
+      {!isEmbed && (
+        <header style={styles.header}>
+          <div style={styles.logo}>🌊</div>
+          <h1 style={styles.title}>Les Immersions · Côte Vermeille · 2027</h1>
+          <p style={styles.subtitle}>
+            Découvrez les fonds marins de la Côte Vermeille
+          </p>
+        </header>
+      )}
 
       <section style={styles.panel}>
         <h2>Choisissez votre sortie</h2>
@@ -428,8 +431,9 @@ export default function App() {
         {paymentCancelled && <p style={styles.error}>Le paiement a été annulé. Votre réservation n’a pas été confirmée.</p>}
         {error && <p style={styles.error}>{error}</p>}
 
-        {!loading &&
-          groupedSlots.map(([date, daySlots]) => (
+        {!loading && (
+          <div style={styles.daysGrid}>
+          {groupedSlots.map(([date, daySlots]) => (
             <div key={date} style={styles.day}>
               <h3 style={styles.dayTitle}>{formatDate(date)}</h3>
 
@@ -484,6 +488,8 @@ export default function App() {
                 ))}
             </div>
           ))}
+          </div>
+        )}
       </section>
 
       {selectedSlot && selectedOption && (
@@ -637,13 +643,19 @@ export default function App() {
 
 const styles: Record<string, React.CSSProperties> = {
   page: {
-    maxWidth: 900,
+    maxWidth: 1120,
     margin: "0 auto",
     padding: 20,
     fontFamily: "Arial, sans-serif",
     color: "#17364a",
     background: "#f3f8fa",
     minHeight: "100vh",
+  },
+  embedPage: {
+    maxWidth: "none",
+    minHeight: "auto",
+    padding: 8,
+    background: "transparent",
   },
   header: {
     textAlign: "center",
@@ -678,7 +690,21 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 16,
     background: "white",
   },
-  day: { marginTop: 26 },
+  daysGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
+    gap: 16,
+    alignItems: "start",
+    marginTop: 18,
+  },
+  day: {
+    marginTop: 0,
+    padding: 14,
+    border: "1px solid #dce9ed",
+    borderRadius: 12,
+    background: "#fbfdfe",
+    minWidth: 0,
+  },
   dayTitle: {
     textTransform: "capitalize",
     color: "#075675",
@@ -689,7 +715,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: "flex",
     gap: 14,
     alignItems: "flex-start",
-    padding: "12px 0",
+    padding: "10px 0",
     borderBottom: "1px solid #edf1f3",
   },
   time: { minWidth: 55, paddingTop: 12, fontSize: 17 },
