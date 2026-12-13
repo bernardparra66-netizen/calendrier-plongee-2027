@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: calendrier-plongee-2027
+    runtime: node
+    region: frankfurt
+    buildCommand: corepack enable && corepack prepare pnpm@10.32.1 --activate && pnpm install --no-frozen-lockfile && pnpm --filter plongee-reservation build && pnpm --filter @workspace/api-server build
+    startCommand: pnpm --filter @workspace/api-server start
+    healthCheckPath: /api/healthz
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
