@@ -16,10 +16,10 @@ import {
   UpdateAdminSlotResponse,
 } from "@workspace/api-zod";
 import { pool } from "@workspace/db";
-import { requireAdmin } from "../middlewares/adminAuth";
-import { listAvailability } from "../lib/bookingService";
-import { logger } from "../lib/logger";
-import { getUncachableStripeClient } from "../lib/stripeClient";
+import { requireAdmin } from "./middlewares/adminAuth";
+import { listAvailability } from "./lib/bookingService";
+import { logger } from "./lib/logger";
+import { getUncachableStripeClient } from "./lib/stripeClient";
 import type { Site } from "@workspace/api-zod";
 
 const router: IRouter = Router();
