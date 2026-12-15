@@ -375,55 +375,71 @@ export default function App() {
                       <div key={date} style={styles.day}>
                         <h3 style={styles.dayTitle}>{formatDate(date)}</h3>
 
-                        {daySlots
-                          .sort((a, b) => a.startTime.localeCompare(b.startTime))
-                          .map((slot) => (
-                            <div key={slot.id} style={styles.slot}>
-                              <strong style={styles.time}>
-                                {slot.startTime.slice(0, 5)}
-                              </strong>
+                        {(["Matin", "Après-midi"] as const).map((period) => {
+                          const periodSlots = daySlots
+                            .filter((slot) =>
+                              period === "Matin"
+                                ? slot.startTime < "12:30"
+                                : slot.startTime >= "12:30"
+                            )
+                            .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-                              <div style={styles.options}>
-                                {slot.options
-                                  .filter((option) => option.enabled)
-                                  .map((option) => {
-                                    const available =
-                                      option.available === null ||
-                                      option.available > 0;
+                          if (!periodSlots.length) return null;
 
-                                    const canBook =
-                                      slot.enabled &&
-                                      slot.bookable &&
-                                      option.bookable &&
-                                      available;
+                          return (
+                            <div key={period} style={styles.period}>
+                              <h4 style={styles.periodTitle}>{period}</h4>
+                              <div style={styles.timeGrid}>
+                                {periodSlots.map((slot) => (
+                                  <div key={slot.id} style={styles.timeCard}>
+                                    <strong style={styles.timeCardTitle}>
+                                      {slot.startTime.slice(0, 5)}
+                                    </strong>
+                                    <div style={styles.timeCardOptions}>
+                                      {slot.options
+                                        .filter((option) => option.enabled)
+                                        .map((option) => {
+                                          const available =
+                                            option.available === null ||
+                                            option.available > 0;
 
-                                    return (
-                                      <button
-                                        key={option.id}
-                                        disabled={!canBook}
-                                        onClick={() => chooseOption(slot, option)}
-                                        style={{
-                                          ...styles.option,
-                                          ...(selectedOption?.id === option.id &&
-                                          selectedSlot?.id === slot.id
-                                            ? styles.optionSelected
-                                            : {}),
-                                          ...(!canBook ? styles.disabled : {}),
-                                        }}
-                                      >
-                                        <span>{option.activityLabel}</span>
-                                        <strong>{euro(option.priceCents)}</strong>
-                                        <small>
-                                          {option.available === null
-                                            ? "Disponibilité à confirmer"
-                                            : `${option.available} place(s) disponible(s)`}
-                                        </small>
-                                      </button>
-                                    );
-                                  })}
+                                          const canBook =
+                                            slot.enabled &&
+                                            slot.bookable &&
+                                            option.bookable &&
+                                            available;
+
+                                          return (
+                                            <button
+                                              key={option.id}
+                                              disabled={!canBook}
+                                              onClick={() => chooseOption(slot, option)}
+                                              style={{
+                                                ...styles.option,
+                                                ...(selectedOption?.id === option.id &&
+                                                selectedSlot?.id === slot.id
+                                                  ? styles.optionSelected
+                                                  : {}),
+                                                ...(!canBook ? styles.disabled : {}),
+                                              }}
+                                            >
+                                              <span>{option.activityLabel}</span>
+                                              <strong>{euro(option.priceCents)}</strong>
+                                              <small>
+                                                {option.available === null
+                                                  ? "Disponibilité à confirmer"
+                                                  : `${option.available} place(s) disponible(s)`}
+                                              </small>
+                                            </button>
+                                          );
+                                        })}
+                                    </div>
+                                  </div>
+                                ))}
                               </div>
                             </div>
-                          ))}
+                          );
+                        })}
                       </div>
                     ))}
               </div>
@@ -657,19 +673,37 @@ const styles: Record<string, React.CSSProperties> = {
     borderBottom: "1px solid #d8e5eb",
     paddingBottom: 8,
   },
-  slot: {
-    display: "flex",
-    gap: 14,
-    alignItems: "flex-start",
-    padding: "12px 0",
-    borderBottom: "1px solid #edf1f3",
+  period: { marginTop: 14 },
+  periodTitle: {
+    margin: "10px 0",
+    color: "#477184",
+    fontSize: 14,
+    textTransform: "uppercase",
+    letterSpacing: "0.04em",
   },
-  time: { minWidth: 55, paddingTop: 12, fontSize: 17 },
-  options: {
+  timeGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+    gap: 10,
+  },
+  timeCard: {
+    minWidth: 0,
+    padding: 9,
+    border: "1px solid #d8e5eb",
+    borderRadius: 10,
+    background: "#fbfdfe",
+  },
+  timeCardTitle: {
+    display: "block",
+    textAlign: "center",
+    color: "#075675",
+    fontSize: 16,
+    marginBottom: 8,
+  },
+  timeCardOptions: {
     display: "flex",
-    flexWrap: "wrap",
-    gap: 9,
-    flex: 1,
+    flexDirection: "column",
+    gap: 7,
   },
   option: {
     display: "flex",
