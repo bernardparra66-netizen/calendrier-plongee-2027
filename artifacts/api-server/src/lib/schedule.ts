@@ -70,6 +70,7 @@ export async function seedSeasonSchedule() {
       if (weekday !== 2 && weekday !== 4 && weekday !== 5) continue;
       const site = weekday === 2 ? "racou" : "peyrefite";
       for (let minute = 9 * 60; minute <= 12 * 60; minute += 30) {
+        if (site === "racou" && minute === 9 * 60) continue;
         definitions.push({ serviceDate, site, startTime: timeLabel(minute) });
       }
       definitions.push({ serviceDate, site, startTime: "13:00:00" });
