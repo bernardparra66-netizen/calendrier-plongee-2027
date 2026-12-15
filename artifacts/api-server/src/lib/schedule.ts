@@ -42,7 +42,20 @@ export async function seedSeasonSchedule() {
         .update(diveSlotOptions)
         .set({ priceCents: 9_900, campingPriceCents: 9_500 })
         .where(eq(diveSlotOptions.activity, "baptism"));
-      logger.info("2027 diving schedule already initialized; baptism prices verified");
+      await tx
+        .update(diveSlotOptions)
+        .set({ capacity: 4 })
+        .where(eq(diveSlotOptions.activity, "training"));
+      await tx
+        .update(diveSlotOptions)
+        .set({ capacity: 2 })
+        .where(
+          and(
+            eq(diveSlotOptions.activity, "training"),
+            eq(diveSlotOptions.trainingProgram, "decouverte"),
+          ),
+        );
+      logger.info("2027 diving schedule already initialized; prices and training capacities verified");
       return;
     }
 
@@ -132,7 +145,7 @@ export async function seedSeasonSchedule() {
             activity: "training" as const,
             trainingProgram: training.program,
             priceCents: training.priceCents,
-            capacity: null,
+            capacity: training.program === "decouverte" ? 2 : 4,
             durationMinutes: 60,
             minimumAge: null,
           });
