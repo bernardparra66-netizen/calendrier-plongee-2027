@@ -38,7 +38,11 @@ export async function seedSeasonSchedule() {
       .from(diveSlotOptions)
       .limit(1);
     if (existing.length) {
-      logger.info("2027 diving schedule already initialized");
+      await tx
+        .update(diveSlotOptions)
+        .set({ priceCents: 9_900, campingPriceCents: 9_500 })
+        .where(eq(diveSlotOptions.activity, "baptism"));
+      logger.info("2027 diving schedule already initialized; baptism prices verified");
       return;
     }
 
@@ -86,7 +90,8 @@ export async function seedSeasonSchedule() {
           optionKey: "baptism",
           activity: "baptism" as const,
           trainingProgram: null,
-          priceCents: 9_500,
+          priceCents: 9_900,
+          campingPriceCents: 9_500,
           capacity: 1,
           durationMinutes: 30,
           minimumAge: null,
