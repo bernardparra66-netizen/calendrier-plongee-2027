@@ -683,7 +683,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   timeGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     gap: 10,
   },
   timeCard: {
