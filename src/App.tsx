@@ -425,7 +425,7 @@ export default function App() {
                                             >
                                               <span>{option.activityLabel}</span>
                                               <strong>{euro(option.priceCents)}</strong>
-                                              <small>
+                                              <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                 {option.available === null
                                                   ? "Disponibilité à confirmer"
                                                   : `${option.available} place(s) disponible(s)`}
@@ -688,9 +688,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   timeCard: {
     minWidth: 0,
-    padding: 9,
+    padding: 7,
     border: "1px solid #d8e5eb",
-    borderRadius: 10,
+    borderRadius: 9,
     background: "#fbfdfe",
   },
   timeCardTitle: {
@@ -703,19 +703,25 @@ const styles: Record<string, React.CSSProperties> = {
   timeCardOptions: {
     display: "flex",
     flexDirection: "column",
-    gap: 7,
+    gap: 5,
   },
   option: {
     display: "flex",
-    flexDirection: "column",
-    gap: 5,
-    padding: 12,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    columnGap: 6,
+    rowGap: 2,
+    padding: "7px 8px",
     border: "1px solid #9fc7d5",
-    borderRadius: 9,
+    borderRadius: 7,
     background: "#f1f9fb",
     color: "#16475c",
     cursor: "pointer",
     textAlign: "left",
+    fontSize: 13,
+    lineHeight: 1.25,
   },
   optionSelected: {
     border: "2px solid #087da5",
