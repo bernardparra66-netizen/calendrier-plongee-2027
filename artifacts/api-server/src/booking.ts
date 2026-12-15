@@ -7,13 +7,13 @@ import {
   GetBookingConfirmationBody,
   GetBookingConfirmationResponse,
 } from "@workspace/api-zod";
-import { logger } from "../lib/logger";
+import { logger } from "./lib/logger";
 import {
   BookingError,
   confirmBookingPayment,
   createBookingHold,
   listAvailability,
-} from "../lib/bookingService";
+} from "./lib/bookingService";
 
 const router: IRouter = Router();
 
