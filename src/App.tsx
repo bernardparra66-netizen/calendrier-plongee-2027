@@ -90,6 +90,25 @@ function formatDate(date: string) {
   });
 }
 
+function getWeekKey(date: string) {
+  const value = new Date(`${date}T12:00:00`);
+  const day = (value.getDay() + 6) % 7;
+  value.setDate(value.getDate() - day);
+  return value.toISOString().slice(0, 10);
+}
+
+function formatWeekRange(weekKey: string, month: string) {
+  const firstOfMonth = new Date(`${month}-01T12:00:00`);
+  const lastOfMonth = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + 1, 0, 12);
+  const monday = new Date(`${weekKey}T12:00:00`);
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+  const start = monday < firstOfMonth ? firstOfMonth : monday;
+  const end = sunday > lastOfMonth ? lastOfMonth : sunday;
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
+  return `Du ${start.toLocaleDateString("fr-FR", options)} au ${end.toLocaleDateString("fr-FR", options)}`;
+}
+
 function euro(cents: number) {
   return (cents / 100).toLocaleString("fr-FR", {
     style: "currency",
@@ -101,6 +120,7 @@ export default function App() {
   const [month, setMonth] = useState("2027-06");
   const [site, setSite] = useState("racou");
   const [slots, setSlots] = useState<BookingSlot[]>([]);
+  const [expandedWeek, setExpandedWeek] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
@@ -160,16 +180,30 @@ export default function App() {
     };
   }, [month, site]);
 
-  const groupedSlots = useMemo(() => {
+  const groupedWeeks = useMemo(() => {
     const groups: Record<string, BookingSlot[]> = {};
 
     for (const slot of slots) {
-      if (!groups[slot.date]) groups[slot.date] = [];
-      groups[slot.date].push(slot);
+      const weekKey = getWeekKey(slot.date);
+      if (!groups[weekKey]) groups[weekKey] = [];
+      groups[weekKey].push(slot);
     }
 
-    return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+    return Object.entries(groups)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([weekKey, weekSlots]) => [
+        weekKey,
+        weekSlots.sort((a, b) =>
+          a.date === b.date
+            ? a.startTime.localeCompare(b.startTime)
+            : a.date.localeCompare(b.date)
+        ),
+      ] as [string, BookingSlot[]]);
   }, [slots]);
+
+  useEffect(() => {
+    setExpandedWeek(groupedWeeks[0]?.[0] ?? null);
+  }, [month, site, groupedWeeks]);
 
   function chooseOption(slot: BookingSlot, option: BookingOption) {
     setSelectedSlot(slot);
@@ -306,61 +340,95 @@ export default function App() {
         {error && <p style={styles.error}>{error}</p>}
 
         {!loading &&
-          groupedSlots.map(([date, daySlots]) => (
-            <div key={date} style={styles.day}>
-              <h3 style={styles.dayTitle}>{formatDate(date)}</h3>
+          groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
+            const isExpanded = expandedWeek === weekKey;
+            const days: Record<string, BookingSlot[]> = {};
 
-              {daySlots
-                .sort((a, b) => a.startTime.localeCompare(b.startTime))
-                .map((slot) => (
-                  <div key={slot.id} style={styles.slot}>
-                    <strong style={styles.time}>
-                      {slot.startTime.slice(0, 5)}
-                    </strong>
+            for (const slot of weekSlots) {
+              if (!days[slot.date]) days[slot.date] = [];
+              days[slot.date].push(slot);
+            }
 
-                    <div style={styles.options}>
-                      {slot.options
-                        .filter((option) => option.enabled)
-                        .map((option) => {
-                          const available =
-                            option.available === null ||
-                            option.available > 0;
+            return (
+              <div key={weekKey} style={styles.week}>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() =>
+                    setExpandedWeek(isExpanded ? null : weekKey)
+                  }
+                  style={styles.weekToggle}
+                >
+                  <span>
+                    <strong>Semaine {weekIndex + 1}</strong>
+                    <small style={styles.weekRange}>
+                      {formatWeekRange(weekKey, month)}
+                    </small>
+                  </span>
+                  <strong>{isExpanded ? "−" : "+"}</strong>
+                </button>
 
-                          const canBook =
-                            slot.enabled &&
-                            slot.bookable &&
-                            option.bookable &&
-                            available;
+                {isExpanded &&
+                  Object.entries(days)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([date, daySlots]) => (
+                      <div key={date} style={styles.day}>
+                        <h3 style={styles.dayTitle}>{formatDate(date)}</h3>
 
-                          return (
-                            <button
-                              key={option.id}
-                              disabled={!canBook}
-                              onClick={() => chooseOption(slot, option)}
-                              style={{
-                                ...styles.option,
-                                ...(selectedOption?.id === option.id &&
-                                selectedSlot?.id === slot.id
-                                  ? styles.optionSelected
-                                  : {}),
-                                ...(!canBook ? styles.disabled : {}),
-                              }}
-                            >
-                              <span>{option.activityLabel}</span>
-                              <strong>{euro(option.priceCents)}</strong>
-                              <small>
-                                {option.available === null
-                                  ? "Disponibilité à confirmer"
-                                  : `${option.available} place(s) disponible(s)`}
-                              </small>
-                            </button>
-                          );
-                        })}
-                    </div>
-                  </div>
-                ))}
-            </div>
-          ))}
+                        {daySlots
+                          .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                          .map((slot) => (
+                            <div key={slot.id} style={styles.slot}>
+                              <strong style={styles.time}>
+                                {slot.startTime.slice(0, 5)}
+                              </strong>
+
+                              <div style={styles.options}>
+                                {slot.options
+                                  .filter((option) => option.enabled)
+                                  .map((option) => {
+                                    const available =
+                                      option.available === null ||
+                                      option.available > 0;
+
+                                    const canBook =
+                                      slot.enabled &&
+                                      slot.bookable &&
+                                      option.bookable &&
+                                      available;
+
+                                    return (
+                                      <button
+                                        key={option.id}
+                                        disabled={!canBook}
+                                        onClick={() => chooseOption(slot, option)}
+                                        style={{
+                                          ...styles.option,
+                                          ...(selectedOption?.id === option.id &&
+                                          selectedSlot?.id === slot.id
+                                            ? styles.optionSelected
+                                            : {}),
+                                          ...(!canBook ? styles.disabled : {}),
+                                        }}
+                                      >
+                                        <span>{option.activityLabel}</span>
+                                        <strong>{euro(option.priceCents)}</strong>
+                                        <small>
+                                          {option.available === null
+                                            ? "Disponibilité à confirmer"
+                                            : `${option.available} place(s) disponible(s)`}
+                                        </small>
+                                      </button>
+                                    );
+                                  })}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    ))}
+              </div>
+            );
+          })}
       </section>
 
       {selectedSlot && selectedOption && (
@@ -555,7 +623,34 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 16,
     background: "white",
   },
-  day: { marginTop: 26 },
+  week: {
+    marginTop: 16,
+    border: "1px solid #d8e5eb",
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  weekToggle: {
+    display: "flex",
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    padding: "16px",
+    border: 0,
+    background: "#edf7fa",
+    color: "#075675",
+    cursor: "pointer",
+    textAlign: "left",
+    fontSize: 16,
+  },
+  weekRange: {
+    display: "block",
+    marginTop: 4,
+    color: "#477184",
+    fontSize: 13,
+    fontWeight: 400,
+  },
+  day: { marginTop: 18, padding: "0 14px" },
   dayTitle: {
     textTransform: "capitalize",
     color: "#075675",
