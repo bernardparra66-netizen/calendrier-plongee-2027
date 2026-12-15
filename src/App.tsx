@@ -396,43 +396,84 @@ export default function App() {
                                       {slot.startTime.slice(0, 5)}
                                     </strong>
                                     <div style={styles.timeCardOptions}>
-                                      {slot.options
-                                        .filter((option) => option.enabled)
-                                        .map((option) => {
-                                          const available =
-                                            option.available === null ||
-                                            option.available > 0;
-
-                                          const canBook =
-                                            slot.enabled &&
-                                            slot.bookable &&
-                                            option.bookable &&
-                                            available;
-
-                                          return (
-                                            <button
-                                              key={option.id}
-                                              disabled={!canBook}
-                                              onClick={() => chooseOption(slot, option)}
-                                              style={{
-                                                ...styles.option,
-                                                ...(selectedOption?.id === option.id &&
-                                                selectedSlot?.id === slot.id
-                                                  ? styles.optionSelected
-                                                  : {}),
-                                                ...(!canBook ? styles.disabled : {}),
-                                              }}
-                                            >
-                                              <span>{option.activityLabel}</span>
-                                              <strong>{euro(option.priceCents)}</strong>
-                                              <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
-                                                {option.available === null
-                                                  ? "Disponibilité à confirmer"
-                                                  : `${option.available} place(s) disponible(s)`}
-                                              </small>
-                                            </button>
+                                      {(() => {
+                                        const isGroupedTraining =
+                                          site === "peyrefite" && slot.startTime.slice(0, 5) === "11:00";
+                                        const trainingOptions = slot.options.filter(
+                                          (option) => option.enabled && option.activity === "training"
+                                        );
+                                        const visibleOptions = slot.options.filter(
+                                          (option) =>
+                                            option.enabled &&
+                                            !(isGroupedTraining && option.activity === "training")
+                                        );
+                                        const groupCanBook =
+                                          slot.enabled &&
+                                          slot.bookable &&
+                                          trainingOptions.some(
+                                            (option) =>
+                                              option.bookable &&
+                                              (option.available === null || option.available > 0)
                                           );
-                                        })}
+                                        return (
+                                          <>
+                                            {visibleOptions.map((option) => {
+                                              const available =
+                                                option.available === null || option.available > 0;
+                                              const canBook =
+                                                slot.enabled && slot.bookable && option.bookable && available;
+                                              return (
+                                                <button
+                                                  key={option.id}
+                                                  disabled={!canBook}
+                                                  onClick={() => chooseOption(slot, option)}
+                                                  style={{
+                                                    ...styles.option,
+                                                    ...(selectedOption?.id === option.id &&
+                                                    selectedSlot?.id === slot.id
+                                                      ? styles.optionSelected
+                                                      : {}),
+                                                    ...(!canBook ? styles.disabled : {}),
+                                                  }}
+                                                >
+                                                  <span>{option.activityLabel}</span>
+                                                  <strong>{euro(option.priceCents)}</strong>
+                                                  <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
+                                                    {option.available === null
+                                                      ? "Disponibilité à confirmer"
+                                                      : `${option.available} place(s) disponible(s)`}
+                                                  </small>
+                                                </button>
+                                              );
+                                            })}
+                                            {isGroupedTraining && trainingOptions.length > 0 && (
+                                              <button
+                                                key="formation-group"
+                                                disabled={!groupCanBook}
+                                                onClick={() => {
+                                                  setSelectedSlot(slot);
+                                                  setSelectedOption(null);
+                                                  setParticipants([emptyParticipant()]);
+                                                  setError("");
+                                                }}
+                                                style={{
+                                                  ...styles.option,
+                                                  ...(selectedSlot?.id === slot.id && !selectedOption
+                                                    ? styles.optionSelected
+                                                    : {}),
+                                                  ...(!groupCanBook ? styles.disabled : {}),
+                                                }}
+                                              >
+                                                <span>Formation</span>
+                                                <strong>À partir de 79 €</strong>
+                                                <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
+                                                  Choisir un programme
+                                                </small>
+                                              </button>
+                                            )}
+                                          </>
+                                        );
+                                      })()}
                                     </div>
                                   </div>
                                 ))}
@@ -446,6 +487,48 @@ export default function App() {
             );
           })}
       </section>
+
+      {selectedSlot && !selectedOption && selectedSlot.site === "peyrefite" &&
+        selectedSlot.startTime.slice(0, 5) === "11:00" && (
+          <section style={styles.panel}>
+            <h2>Choisir votre formation</h2>
+            <p>
+              <strong>Date :</strong> {formatDate(selectedSlot.date)} ·
+              <strong> Heure :</strong> {selectedSlot.startTime.slice(0, 5)}
+            </p>
+            <p>Sélectionnez le programme souhaité :</p>
+            {selectedSlot.options
+              .filter((option) => option.enabled && option.activity === "training")
+              .map((option) => {
+                const canBook =
+                  selectedSlot.enabled &&
+                  selectedSlot.bookable &&
+                  option.bookable &&
+                  (option.available === null || option.available > 0);
+                return (
+                  <button
+                    key={option.id}
+                    disabled={!canBook}
+                    onClick={() => chooseOption(selectedSlot, option)}
+                    style={{
+                      ...styles.option,
+                      width: "100%",
+                      marginBottom: 7,
+                      ...(!canBook ? styles.disabled : {}),
+                    }}
+                  >
+                    <span>{option.activityLabel}</span>
+                    <strong>{euro(option.priceCents)}</strong>
+                    <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
+                      {option.available === null
+                        ? "Disponibilité à confirmer"
+                        : `${option.available} place(s) disponible(s)`}
+                    </small>
+                  </button>
+                );
+              })}
+          </section>
+        )}
 
       {selectedSlot && selectedOption && (
         <section style={styles.panel}>
