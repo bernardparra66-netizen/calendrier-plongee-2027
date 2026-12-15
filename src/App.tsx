@@ -488,8 +488,8 @@ export default function App() {
           })}
       </section>
 
-      {selectedSlot && !selectedOption && selectedSlot.site === "peyrefite" &&
-        ["11:00", "12:00"].includes(selectedSlot.startTime.slice(0, 5)) && (
+      {selectedSlot && !selectedOption &&
+        selectedSlot.options.some((option) => option.enabled && option.activity === "training") && (
           <section style={styles.panel}>
             <h2>Choisir votre formation</h2>
             <p>
