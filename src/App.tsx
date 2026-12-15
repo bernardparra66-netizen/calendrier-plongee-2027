@@ -398,7 +398,7 @@ export default function App() {
                                     <div style={styles.timeCardOptions}>
                                       {(() => {
                                         const isGroupedTraining =
-                                          site === "peyrefite" && slot.startTime.slice(0, 5) === "11:00";
+                                          site === "peyrefite" && ["11:00", "12:00"].includes(slot.startTime.slice(0, 5));
                                         const trainingOptions = slot.options.filter(
                                           (option) => option.enabled && option.activity === "training"
                                         );
@@ -489,7 +489,7 @@ export default function App() {
       </section>
 
       {selectedSlot && !selectedOption && selectedSlot.site === "peyrefite" &&
-        selectedSlot.startTime.slice(0, 5) === "11:00" && (
+        ["11:00", "12:00"].includes(selectedSlot.startTime.slice(0, 5)) && (
           <section style={styles.panel}>
             <h2>Choisir votre formation</h2>
             <p>
