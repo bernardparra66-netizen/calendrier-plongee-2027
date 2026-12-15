@@ -241,7 +241,8 @@ export async function listAvailability(
   const slotsResult = await pool.query<SlotRow>(
     `SELECT id, service_date::text, site, start_time::text, enabled
        FROM dive_slots
-      WHERE service_date >= $1 AND service_date <= $2 ${siteClause}
+      WHERE service_date >= $1 AND service_date <= $2
+        AND NOT (site = 'racou' AND start_time = '09:00:00') ${siteClause}
       ORDER BY service_date, start_time`,
     values,
   );
@@ -473,6 +474,12 @@ export async function createBookingHold(args: {
     bookingSlot = slotResult.rows[0] ?? null;
     if (!bookingSlot || !bookingSlot.enabled) {
       throw new BookingError("Ce créneau est fermé aux réservations.");
+    }
+    if (
+      bookingSlot.site === "racou" &&
+      bookingSlot.start_time.slice(0, 5) === "09:00"
+    ) {
+      throw new BookingError("Les réservations à 09:00 ne sont plus proposées au Racou.");
     }
 
     const optionResult = await client.query<OptionRow>(
