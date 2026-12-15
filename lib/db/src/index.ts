@@ -1,4 +1,8 @@
 import { Pool, type PoolClient } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import * as schema from "./schema/index.js";
+
+export { diveSlotOptions, diveSlots } from "./schema/index.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -18,6 +22,8 @@ export const pool = new Pool({
 pool.on("error", (error) => {
   console.error("Erreur inattendue du pool PostgreSQL", error);
 });
+
+export const db = drizzle(pool, { schema });
 
 export type { PoolClient };
 
