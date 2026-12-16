@@ -827,7 +827,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: "block",
     width: "100%",
     height: "auto",
-    borderRadius: 0,
+    borderRadius: 8,
   },
   title: { color: "#075675", marginBottom: 8 },
   subtitle: { color: "#477184" },
