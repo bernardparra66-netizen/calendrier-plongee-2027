@@ -687,22 +687,24 @@ export default function App() {
               <strong>{tr("Tarif par personne :", "Price per person:")}</strong>
               <div>{euro(selectedOption.priceCents)}</div>
             </div>
-            <div>
-              <label style={styles.label}>{tr("Nombre de participants", "Number of participants")}</label>
-              <select
-                style={styles.input}
-                value={participants.length}
-                onChange={(e) => changeParticipantCount(Number(e.target.value))}
-              >
-                {Array.from({ length: maxParticipants }, (_, i) => i + 1).map(
-                  (count) => (
-                    <option key={count} value={count}>
-                      {count}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
+            {selectedActivity !== "baptism" && (
+              <div>
+                <label style={styles.label}>{tr("Nombre de participants", "Number of participants")}</label>
+                <select
+                  style={styles.input}
+                  value={participants.length}
+                  onChange={(e) => changeParticipantCount(Number(e.target.value))}
+                >
+                  {Array.from({ length: maxParticipants }, (_, i) => i + 1).map(
+                    (count) => (
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+            )}
           </div>
 
           {participants.map((person, index) => (
