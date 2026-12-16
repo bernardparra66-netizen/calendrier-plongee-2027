@@ -821,7 +821,7 @@ export default function App() {
 
 const styles: Record<string, React.CSSProperties> = {
   page: {
-    maxWidth: 900,
+    maxWidth: 980,
     margin: "0 auto",
     padding: 20,
     fontFamily: "Arial, sans-serif",
