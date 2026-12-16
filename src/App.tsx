@@ -688,112 +688,60 @@ export default function App() {
           {participants.map((person, index) => (
             <div key={index} style={styles.person}>
               <h3>{tr("Participant", "Participant")} {index + 1}</h3>
-
-              <label style={styles.label}>{tr("Prénom *", "First name *")}</label>
-              <input
-                style={styles.input}
-                value={person.firstName}
-                onChange={(e) =>
-                  updateParticipant(index, "firstName", e.target.value)
-                }
-              />
-
-              <label style={styles.label}>{tr("Nom *", "Last name *")}</label>
-              <input
-                style={styles.input}
-                value={person.lastName}
-                onChange={(e) =>
-                  updateParticipant(index, "lastName", e.target.value)
-                }
-              />
-
-              <label style={styles.label}>{tr("Téléphone *", "Phone *")}</label>
-              <input
-                style={styles.input}
-                type="tel"
-                value={person.phone}
-                onChange={(e) =>
-                  updateParticipant(index, "phone", e.target.value)
-                }
-              />
-
-              <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
-              <input
-                style={styles.input}
-                type="email"
-                value={person.email}
-                onChange={(e) =>
-                  updateParticipant(index, "email", e.target.value)
-                }
-              />
-
-              <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
-              <input
-                style={styles.input}
-                placeholder={tr("Exemple : M, L, XL", "For example: M, L, XL")}
-                value={person.clothingSize}
-                onChange={(e) =>
-                  updateParticipant(index, "clothingSize", e.target.value)
-                }
-              />
-
-              <label style={styles.label}>{tr("Pointure des palmes *", "Fin size *")}</label>
-              <input
-                style={styles.input}
-                type="number"
-                value={person.finSize}
-                onChange={(e) =>
-                  updateParticipant(index, "finSize", e.target.value)
-                }
-              />
-
-              <label style={styles.label}>{tr("Âge", "Age")}</label>
-              <input
-                style={styles.input}
-                type="number"
-                min="1"
-                max="120"
-                value={person.age ?? ""}
-                onChange={(e) =>
-                  updateParticipant(index, "age", e.target.value)
-                }
-              />
-
-              {(selectedActivity === "exploration" || selectedActivity === "training") && (
-                <>
-                  <label style={styles.label}>{tr("Votre niveau de plongée *", "Your diving level *")}</label>
-                  <select
-                    style={styles.input}
-                    value={person.divingLevel}
-                    onChange={(e) => {
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+                <div>
+                  <label style={styles.label}>{tr("Prénom *", "First name *")}</label>
+                  <input style={styles.input} value={person.firstName} onChange={(e) => updateParticipant(index, "firstName", e.target.value)} />
+                </div>
+                <div>
+                  <label style={styles.label}>{tr("Nom *", "Last name *")}</label>
+                  <input style={styles.input} value={person.lastName} onChange={(e) => updateParticipant(index, "lastName", e.target.value)} />
+                </div>
+                <div>
+                  <label style={styles.label}>{tr("Téléphone *", "Phone *")}</label>
+                  <input style={styles.input} type="tel" value={person.phone} onChange={(e) => updateParticipant(index, "phone", e.target.value)} />
+                </div>
+                <div>
+                  <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
+                  <input style={styles.input} type="email" value={person.email} onChange={(e) => updateParticipant(index, "email", e.target.value)} />
+                </div>
+                <div>
+                  <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
+                  <input style={styles.input} placeholder={tr("Exemple : M, L, XL", "For example: M, L, XL")} value={person.clothingSize} onChange={(e) => updateParticipant(index, "clothingSize", e.target.value)} />
+                </div>
+                <div>
+                  <label style={styles.label}>{tr("Pointure des palmes *", "Fin size *")}</label>
+                  <input style={styles.input} type="number" value={person.finSize} onChange={(e) => updateParticipant(index, "finSize", e.target.value)} />
+                </div>
+                <div>
+                  <label style={styles.label}>{tr("Âge", "Age")}</label>
+                  <input style={styles.input} type="number" min="1" max="120" value={person.age ?? ""} onChange={(e) => updateParticipant(index, "age", e.target.value)} />
+                </div>
+                {(selectedActivity === "exploration" || selectedActivity === "training") && (
+                  <div>
+                    <label style={styles.label}>{tr("Votre niveau de plongée *", "Your diving level *")}</label>
+                    <select style={styles.input} value={person.divingLevel} onChange={(e) => {
                       updateParticipant(index, "divingLevel", e.target.value);
-                      if (e.target.value !== "Autre niveau") {
-                        updateParticipant(index, "otherDivingLevel", "");
-                      }
-                    }}
-                  >
-                    <option value="">{tr("Choisissez votre niveau", "Choose your level")}</option>
-                    <option value="PE12">PE12</option>
-                    <option value="Niveau 1">{tr("Niveau 1", "Level 1")}</option>
-                    <option value="Niveau 2">{tr("Niveau 2", "Level 2")}</option>
-                    <option value="Niveau 3">{tr("Niveau 3", "Level 3")}</option>
-                    <option value="Open Water">Open Water</option>
-                    <option value="Advanced">Advanced</option>
-                    <option value="Autre niveau">{tr("Autre niveau", "Other level")}</option>
-                  </select>
-                  {person.divingLevel === "Autre niveau" && (
-                    <input
-                      style={styles.input}
-                      placeholder={tr("Précisez votre niveau", "Please specify your level")}
-                      maxLength={80}
-                      value={person.otherDivingLevel}
-                      onChange={(e) =>
-                        updateParticipant(index, "otherDivingLevel", e.target.value)
-                      }
-                    />
-                  )}
-                </>
-              )}
+                      if (e.target.value !== "Autre niveau") updateParticipant(index, "otherDivingLevel", "");
+                    }}>
+                      <option value="">{tr("Choisissez votre niveau", "Choose your level")}</option>
+                      <option value="PE12">PE12</option>
+                      <option value="Niveau 1">{tr("Niveau 1", "Level 1")}</option>
+                      <option value="Niveau 2">{tr("Niveau 2", "Level 2")}</option>
+                      <option value="Niveau 3">{tr("Niveau 3", "Level 3")}</option>
+                      <option value="Open Water">Open Water</option>
+                      <option value="Advanced">Advanced</option>
+                      <option value="Autre niveau">{tr("Autre niveau", "Other level")}</option>
+                    </select>
+                  </div>
+                )}
+                {person.divingLevel === "Autre niveau" && (
+                  <div>
+                    <label style={styles.label}>{tr("Précisez votre niveau", "Please specify your level")}</label>
+                    <input style={styles.input} placeholder={tr("Précisez votre niveau", "Please specify your level")} maxLength={80} value={person.otherDivingLevel} onChange={(e) => updateParticipant(index, "otherDivingLevel", e.target.value)} />
+                  </div>
+                )}
+              </div>
             </div>
           ))}
           <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
