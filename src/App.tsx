@@ -113,6 +113,22 @@ function formatWeekRange(weekKey: string, month: string, language: "fr" | "en" =
   return language === "en" ? `${start.toLocaleDateString("en-GB", options)} – ${end.toLocaleDateString("en-GB", options)}` : `Du ${start.toLocaleDateString("fr-FR", options)} au ${end.toLocaleDateString("fr-FR", options)}`;
 }
 
+function displayActivityLabel(label: string, language: "fr" | "en") {
+  if (language === "fr") return label;
+  const translations: Record<string, string> = {
+    "Baptême de plongée": "Scuba diving baptism",
+    "Randonnée palmée": "Snorkelling trip",
+    "Exploration – matériel inclus": "Guided dive – equipment included",
+    "Formation": "Training",
+    "Plongée technique": "Technical diving",
+    "Stage Découverte": "Discovery course",
+    "Plongeur encadré 12 m – forfait 2 plongées": "Guided diver to 12 m – 2-dive package",
+    "3 plongées après PE12 vers Niveau 1": "3 dives after PE12 towards Level 1",
+    "Niveau 1 – forfait 5 plongées": "Level 1 – 5-dive package",
+  };
+  return translations[label] ?? label;
+}
+
 function euro(cents: number) {
   return (cents / 100).toLocaleString("fr-FR", {
     style: "currency",
@@ -523,7 +539,7 @@ export default function App() {
                                                     ...(!canBook ? styles.disabled : {}),
                                                   }}
                                                 >
-                                                  <span>{option.activityLabel}</span>
+                                                  <span>{displayActivityLabel(option.activityLabel, language)}</span>
                                                   <strong>{euro(option.priceCents)}</strong>
                                                   <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                     {option.available === null
