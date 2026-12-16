@@ -303,11 +303,11 @@ export default function App() {
   return (
     <main style={styles.page}>
       <header style={styles.header}>
-        <div style={styles.logo}>🌊</div>
-        <h1 style={styles.title}>Réservation plongée 2027</h1>
-        <p style={styles.subtitle}>
-          Découvrez les fonds marins de la Côte Vermeille
-        </p>
+        <img
+          src="https://image.jimcdn.com/app/cms/image/transf/dimension%3D1040x10000%3Aformat%3Djpg/path/sff20fd8675eb3704/image/ia2b76c50418a8710/version/1668079663/image.jpg"
+          alt="Bandeau du site Plongez avec Bernard Parra"
+          style={styles.bannerImage}
+        />
       </header>
 
       <section style={styles.panel}>
@@ -690,13 +690,19 @@ const styles: Record<string, React.CSSProperties> = {
     minHeight: "100vh",
   },
   header: {
-    textAlign: "center",
-    padding: "35px 10px",
-    background: "#dff3f8",
-    borderRadius: 16,
+    width: "100%",
+    padding: 0,
+    background: "transparent",
+    borderRadius: 0,
     marginBottom: 24,
+    overflow: "hidden",
   },
-  logo: { fontSize: 42 },
+  bannerImage: {
+    display: "block",
+    width: "100%",
+    height: "auto",
+    borderRadius: 12,
+  },
   title: { color: "#075675", marginBottom: 8 },
   subtitle: { color: "#477184" },
   panel: {
