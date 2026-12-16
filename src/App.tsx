@@ -708,7 +708,12 @@ export default function App() {
                 </div>
                 <div>
                   <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
-                  <input style={styles.input} placeholder={tr("Exemple : M, L, XL", "For example: M, L, XL")} value={person.clothingSize} onChange={(e) => updateParticipant(index, "clothingSize", e.target.value)} />
+                  <select style={styles.input} value={person.clothingSize} onChange={(e) => updateParticipant(index, "clothingSize", e.target.value)}>
+                    <option value="">{tr("Choisir une taille", "Choose a size")}</option>
+                    {["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((size) => (
+                      <option key={size} value={size}>{size}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label style={styles.label}>{tr("Pointure des palmes *", "Fin size *")}</label>
