@@ -666,22 +666,28 @@ export default function App() {
         <section style={styles.panel}>
           <h2>{tr("Votre réservation", "Your booking")}</h2>
 
-          <p>
-            <strong>Date :</strong> {formatDate(selectedSlot.date)}
-          </p>
-          <p>
-            <strong>Heure :</strong> {selectedSlot.startTime.slice(0, 5)}
-          </p>
-          <p>
-            <strong>{tr("Lieu :", "Location:")}</strong> {selectedSlot.siteLabel}
-          </p>
-          <p>
-            <strong>{tr("Activité :", "Activity:")}</strong> {selectedOption.activityLabel}
-          </p>
-          <p>
-            <strong>{tr("Tarif par personne :", "Price per person:")}</strong>{" "}
-            {euro(selectedOption.priceCents)}
-          </p>
+          <div style={styles.bookingSummary}>
+            <div>
+              <strong>Date :</strong>
+              <div>{formatDate(selectedSlot.date)}</div>
+            </div>
+            <div>
+              <strong>Heure :</strong>
+              <div>{selectedSlot.startTime.slice(0, 5)}</div>
+            </div>
+            <div>
+              <strong>{tr("Lieu :", "Location:")}</strong>
+              <div>{selectedSlot.siteLabel}</div>
+            </div>
+            <div>
+              <strong>{tr("Activité :", "Activity:")}</strong>
+              <div>{selectedOption.activityLabel}</div>
+            </div>
+            <div>
+              <strong>{tr("Tarif par personne :", "Price per person:")}</strong>
+              <div>{euro(selectedOption.priceCents)}</div>
+            </div>
+          </div>
 
           <label style={styles.label}>{tr("Nombre de participants", "Number of participants")}</label>
           <select
@@ -843,6 +849,15 @@ const styles: Record<string, React.CSSProperties> = {
     gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
     gap: 12,
     marginTop: 18,
+  },
+  bookingSummary: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    gap: 16,
+    margin: "16px 0 22px",
+    padding: 16,
+    background: "#f3f8fa",
+    borderRadius: 10,
   },
   activityChoice: {
     display: "flex",
