@@ -78,7 +78,8 @@ export async function initializeDatabase(): Promise<void> {
       email text NOT NULL,
       clothing_size text NOT NULL,
       fin_size text NOT NULL,
-      age integer CHECK (age IS NULL OR age BETWEEN 1 AND 120)
+      age integer CHECK (age IS NULL OR age BETWEEN 1 AND 120),
+      diving_level text
     )`,
     `CREATE TABLE IF NOT EXISTS dive_promo_codes (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -96,6 +97,7 @@ export async function initializeDatabase(): Promise<void> {
       created_at timestamptz NOT NULL DEFAULT now(),
       UNIQUE (offering_key, price_cents, currency)
     )`,
+    "ALTER TABLE dive_participants ADD COLUMN IF NOT EXISTS diving_level text",
     "CREATE INDEX IF NOT EXISTS dive_slots_date_site_idx ON dive_slots(service_date, site)",
     "CREATE INDEX IF NOT EXISTS dive_bookings_slot_status_idx ON dive_bookings(slot_id, status)",
     "CREATE INDEX IF NOT EXISTS dive_bookings_hold_expiry_idx ON dive_bookings(status, hold_expires_at)",
@@ -114,7 +116,7 @@ export async function initializeDatabase(): Promise<void> {
       dive_slots: ["id", "service_date", "site", "start_time", "enabled"],
       dive_slot_options: ["id", "slot_id", "option_key", "activity", "training_program", "price_cents", "camping_price_cents", "capacity", "duration_minutes", "minimum_age", "enabled"],
       dive_bookings: ["id", "slot_id", "option_id", "status", "participant_count", "total_cents", "checkout_session_id", "payment_intent_id", "access_token_hash", "hold_expires_at", "created_at", "updated_at", "confirmed_at", "cancelled_at"],
-      dive_participants: ["id", "booking_id", "first_name", "last_name", "phone", "email", "clothing_size", "fin_size", "age"],
+      dive_participants: ["id", "booking_id", "first_name", "last_name", "phone", "email", "clothing_size", "fin_size", "age", "diving_level"],
       dive_promo_codes: ["id", "code", "enabled", "created_at"],
       dive_stripe_prices: ["id", "offering_key", "price_cents", "currency", "stripe_product_id", "stripe_price_id", "created_at"],
     };
