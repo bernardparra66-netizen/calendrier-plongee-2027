@@ -138,6 +138,7 @@ export default function App() {
   const isEn = language === "en";
   const tr = (fr: string, en: string) => isEn ? en : fr;
   const [site, setSite] = useState("all");
+  const [selectedMonth, setSelectedMonth] = useState("2027-06");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
@@ -204,10 +205,15 @@ export default function App() {
     };
   }, [site]);
 
+  const visibleSlots = useMemo(
+    () => slots.filter((slot) => slot.date.startsWith(selectedMonth)),
+    [slots, selectedMonth]
+  );
+
   const groupedWeeks = useMemo(() => {
     const groups: Record<string, BookingSlot[]> = {};
 
-    for (const slot of slots) {
+    for (const slot of visibleSlots) {
       const weekKey = getWeekKey(slot.date);
       if (!groups[weekKey]) groups[weekKey] = [];
       groups[weekKey].push(slot);
@@ -223,7 +229,7 @@ export default function App() {
             : a.date.localeCompare(b.date)
         ),
       ] as [string, BookingSlot[]]);
-  }, [slots]);
+  }, [visibleSlots]);
 
   useEffect(() => {
     setExpandedWeeks(groupedWeeks.map(([weekKey]) => weekKey));
@@ -432,8 +438,37 @@ export default function App() {
 
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
+          {months.map((month) => {
+            const active = selectedMonth === month.value;
+            return (
+              <button
+                key={month.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setSelectedMonth(month.value);
+                  setSelectedSlot(null);
+                  setSelectedOption(null);
+                  setError("");
+                }}
+                style={{
+                  padding: "10px 8px",
+                  borderRadius: 8,
+                  border: active ? "2px solid #087da5" : "1px solid #b8ccd5",
+                  background: active ? "#dff4fa" : "white",
+                  color: "#16475c",
+                  fontWeight: active ? 700 : 500,
+                  cursor: "pointer",
+                }}
+              >
+                {month.label}
+              </button>
+            );
+          })}
+        </div>
         <h3 style={styles.stepTitle}>{tr("3. Choisissez un horaire", "3. Choose a time")}</h3>
-        {!loading && selectedActivity && !slots.some((slot) =>
+        {!loading && selectedActivity && !visibleSlots.some((slot) =>
           slot.options.some((option) => option.enabled && option.activity === selectedActivity)
         ) && (
           <p>{tr("Aucune date ne propose cette activité pour la saison et le lieu sélectionnés.", "No dates are available for this activity in the selected month and location.")}</p>
