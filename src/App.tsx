@@ -121,6 +121,7 @@ function displayActivityLabel(label: string, language: "fr" | "en") {
     "Exploration – matériel inclus": "Guided dive – equipment included",
     "Formation": "Training",
     "Plongée technique": "Technical diving",
+    "Plongée Technique": "Technical diving",
     "Stage Découverte": "Discovery course",
     "Plongeur encadré 12 m – forfait 2 plongées": "Guided diver to 12 m – 2-dive package",
     "3 plongées après PE12 vers Niveau 1": "3 dives after PE12 towards Level 1",
