@@ -385,6 +385,11 @@ export default function App() {
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
         <h3 style={styles.stepTitle}>3. Choisissez un horaire</h3>
+        {!loading && selectedActivity && !slots.some((slot) =>
+          slot.options.some((option) => option.enabled && option.activity === selectedActivity)
+        ) && (
+          <p>Aucune date ne propose cette activité pour le mois et le lieu sélectionnés.</p>
+        )}
 
         {!loading &&
           groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
@@ -770,7 +775,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   activityGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
     gap: 12,
     marginTop: 18,
   },
