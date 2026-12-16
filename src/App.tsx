@@ -593,8 +593,14 @@ export default function App() {
                                                     ...(!canBook ? styles.disabled : {}),
                                                   }}
                                                 >
-                                                  <span>{displayActivityLabel(option.activityLabel, language)}</span>
-                                                  <strong>{euro(option.priceCents)}</strong>
+                                                  {selectedActivity === "baptism" ? (
+                                                    <span>{tr("Choisir ce créneau", "Select this time slot")}</span>
+                                                  ) : (
+                                                    <>
+                                                      <span>{displayActivityLabel(option.activityLabel, language)}</span>
+                                                      <strong>{euro(option.priceCents)}</strong>
+                                                    </>
+                                                  )}
                                                   <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                     {option.available === null
                                                       ? "Disponibilité à confirmer"
