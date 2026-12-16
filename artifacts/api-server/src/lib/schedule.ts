@@ -64,7 +64,17 @@ export async function seedSeasonSchedule() {
             eq(diveSlotOptions.trainingProgram, "pe12"),
           ),
         );
-      logger.info("2027 diving schedule already initialized; prices and training capacities verified");
+      // Peyrefite's 09:00 slot is reserved for exploration, not baptism.
+      await tx.execute(sql`
+        UPDATE dive_slot_options
+        SET enabled = false
+        WHERE activity = 'baptism'
+          AND slot_id IN (
+            SELECT id FROM dive_slots
+            WHERE site = 'peyrefite' AND start_time = '09:00:00'
+          )
+      `);
+      logger.info("2027 diving schedule already initialized; prices, capacities and Peyrefite 09:00 rules verified");
       return;
     }
 
@@ -107,7 +117,7 @@ export async function seedSeasonSchedule() {
       const weekday = new Date(`${slot.serviceDate}T12:00:00Z`).getUTCDay();
       const isRacou = slot.site === "racou";
 
-      if (startTime !== "13:00") {
+      if (startTime !== "13:00" && !(slot.site === "peyrefite" && startTime === "09:00")) {
         options.push({
           slotId: slot.id,
           optionKey: "baptism",
