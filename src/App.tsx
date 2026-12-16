@@ -470,54 +470,56 @@ export default function App() {
 
             return (
               <div key={weekKey} style={styles.week}>
-                <button
-                  type="button"
-                  aria-expanded={isExpanded}
-                  onClick={() =>
-                    setExpandedWeeks((current) =>
-                      isExpanded
-                        ? current.filter((key) => key !== weekKey)
-                        : [...current, weekKey]
-                    )
-                  }
-                  style={styles.weekToggle}
-                >
-                  <span>
-                    <strong>{tr("Semaine", "Week")} {weekIndex + 1}</strong>
-                    <small style={styles.weekRange}>
-                      {formatWeekRange(weekKey, month, language)}
-                    </small>
-                  </span>
-                  <strong>{isExpanded ? "−" : "+"}</strong>
-                </button>
+                <div style={{ display: "flex", alignItems: "stretch", gap: 8, padding: 8, background: "#edf7fa" }}>
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() =>
+                      setExpandedWeeks((current) =>
+                        isExpanded
+                          ? current.filter((key) => key !== weekKey)
+                          : [...current, weekKey]
+                      )
+                    }
+                    style={{ ...styles.weekToggle, flex: 1, width: "auto", padding: 8 }}
+                  >
+                    <span>
+                      <strong>{tr("Semaine", "Week")} {weekIndex + 1}</strong>
+                      <small style={styles.weekRange}>
+                        {formatWeekRange(weekKey, month, language)}
+                      </small>
+                    </span>
+                    <strong>{isExpanded ? "−" : "+"}</strong>
+                  </button>
+                  {selectedActivity === "baptism" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedBaptismWeeks((current) =>
+                          current.includes(weekKey)
+                            ? current.filter((key) => key !== weekKey)
+                            : [...current, weekKey]
+                        )
+                      }
+                      style={{
+                        ...styles.option,
+                        flex: 1,
+                        alignSelf: "center",
+                        minHeight: 54,
+                        justifyContent: "center",
+                        fontSize: 14,
+                      }}
+                    >
+                      <strong>{tr("Baptême de plongée – 99 €", "Scuba diving baptism – €99")}</strong>
+                      <span>{expandedBaptismWeeks.includes(weekKey)
+                        ? tr("Masquer les horaires", "Hide time slots")
+                        : tr("Choisir un jour et un horaire", "Choose a day and time")}</span>
+                    </button>
+                  )}
+                </div>
 
                 {isExpanded && (
                   <>
-                    {selectedActivity === "baptism" && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedBaptismWeeks((current) =>
-                            current.includes(weekKey)
-                              ? current.filter((key) => key !== weekKey)
-                              : [...current, weekKey]
-                          )
-                        }
-                        style={{
-                          ...styles.option,
-                          width: "calc(100% - 28px)",
-                          margin: "14px",
-                          padding: 12,
-                          justifyContent: "center",
-                          fontSize: 15,
-                        }}
-                      >
-                        <strong>{tr("Baptême de plongée – 99 €", "Scuba diving baptism – €99")}</strong>
-                        <span>{expandedBaptismWeeks.includes(weekKey)
-                          ? tr("Masquer les horaires", "Hide time slots")
-                          : tr("Choisir un jour et un horaire", "Choose a day and time")}</span>
-                      </button>
-                    )}
                     {(selectedActivity !== "baptism" || expandedBaptismWeeks.includes(weekKey)) &&
                       Object.entries(days)
                     .sort(([a], [b]) => a.localeCompare(b))
