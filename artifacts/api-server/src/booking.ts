@@ -106,6 +106,7 @@ router.post("/booking/checkout", async (req, res) => {
       participants: parsed.data.participants.map((person) => ({
         ...person,
         age: person.age ?? null,
+        divingLevel: person.divingLevel ?? null,
       })),
     });
     res.status(201).json(CreateBookingCheckoutResponse.parse(result));
