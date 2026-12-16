@@ -117,19 +117,7 @@ export async function seedSeasonSchedule() {
       const weekday = new Date(`${slot.serviceDate}T12:00:00Z`).getUTCDay();
       const isRacou = slot.site === "racou";
 
-      if (startTime !== "13:00" && !(slot.site === "peyrefite" && startTime === "09:00")) {
-        options.push({
-          slotId: slot.id,
-          optionKey: "baptism",
-          activity: "baptism" as const,
-          trainingProgram: null,
-          priceCents: 9_900,
-          campingPriceCents: 9_500,
-          capacity: 1,
-          durationMinutes: 30,
-          minimumAge: null,
-        });
-      } else {
+      if (startTime === "13:00") {
         options.push({
           slotId: slot.id,
           optionKey: "snorkeling",
@@ -140,6 +128,18 @@ export async function seedSeasonSchedule() {
           capacity: 8,
           durationMinutes: 60,
           minimumAge: 7,
+        });
+      } else if (!(slot.site === "peyrefite" && startTime === "09:00")) {
+        options.push({
+          slotId: slot.id,
+          optionKey: "baptism",
+          activity: "baptism" as const,
+          trainingProgram: null,
+          priceCents: 9_900,
+          campingPriceCents: 9_500,
+          capacity: 1,
+          durationMinutes: 30,
+          minimumAge: null,
         });
       }
 
