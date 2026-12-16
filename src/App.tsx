@@ -9,6 +9,8 @@ type Participant = {
   clothingSize: string;
   finSize: string;
   age: number | null;
+  divingLevel: string;
+  otherDivingLevel: string;
 };
 
 type BookingOption = {
@@ -56,6 +58,8 @@ const emptyParticipant = (): Participant => ({
   clothingSize: "",
   finSize: "",
   age: null,
+  divingLevel: "",
+  otherDivingLevel: "",
 });
 
 function extractSlots(data: unknown): BookingSlot[] {
@@ -258,7 +262,10 @@ export default function App() {
         !person.phone.trim() ||
         !person.email.trim() ||
         !person.clothingSize.trim() ||
-        !person.finSize.trim()
+        !person.finSize.trim() ||
+        ((selectedActivity === "exploration" || selectedActivity === "training") &&
+          (!person.divingLevel ||
+            (person.divingLevel === "Autre niveau" && !person.otherDivingLevel.trim())))
       ) {
         setError("Merci de remplir tous les champs obligatoires.");
         return;
@@ -276,7 +283,15 @@ export default function App() {
           slotId: selectedSlot.id,
           optionId: selectedOption.id,
           promoCode,
-          participants,
+          participants: participants.map((person) => ({
+            ...person,
+            divingLevel:
+              selectedActivity === "exploration" || selectedActivity === "training"
+                ? person.divingLevel === "Autre niveau"
+                  ? person.otherDivingLevel.trim()
+                  : person.divingLevel
+                : null,
+          })),
         }),
       });
 
@@ -700,6 +715,41 @@ export default function App() {
                   updateParticipant(index, "age", e.target.value)
                 }
               />
+
+              {(selectedActivity === "exploration" || selectedActivity === "training") && (
+                <>
+                  <label style={styles.label}>Votre niveau de plongée *</label>
+                  <select
+                    style={styles.input}
+                    value={person.divingLevel}
+                    onChange={(e) => {
+                      updateParticipant(index, "divingLevel", e.target.value);
+                      if (e.target.value !== "Autre niveau") {
+                        updateParticipant(index, "otherDivingLevel", "");
+                      }
+                    }}
+                  >
+                    <option value="">Choisissez votre niveau</option>
+                    <option value="PE12">PE12</option>
+                    <option value="Niveau 1">Niveau 1</option>
+                    <option value="Niveau 2">Niveau 2</option>
+                    <option value="Niveau 3">Niveau 3</option>
+                    <option value="Open Water">Open Water</option>
+                    <option value="Advanced">Advanced</option>
+                    <option value="Autre niveau">Autre niveau</option>
+                  </select>
+                  {person.divingLevel === "Autre niveau" && (
+                    <input
+                      style={styles.input}
+                      placeholder="Précisez votre niveau"
+                      value={person.otherDivingLevel}
+                      onChange={(e) =>
+                        updateParticipant(index, "otherDivingLevel", e.target.value)
+                      }
+                    />
+                  )}
+                </>
+              )}
             </div>
           ))}
           <label style={styles.label}>Code promo (tarif camping)</label>
