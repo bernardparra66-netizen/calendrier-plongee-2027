@@ -727,6 +727,7 @@ export default function App() {
                   <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
                   <input style={styles.input} type="email" value={person.email} onChange={(e) => updateParticipant(index, "email", e.target.value)} />
                 </div>
+                <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
                 <div>
                   <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
                   <select style={styles.input} value={person.clothingSize} onChange={(e) => updateParticipant(index, "clothingSize", e.target.value)}>
@@ -748,6 +749,7 @@ export default function App() {
                       <option key={age} value={age}>{age} {tr("ans", "years")}</option>
                     ))}
                   </select>
+                </div>
                 </div>
                 {(selectedActivity === "exploration" || selectedActivity === "training") && (
                   <div>
