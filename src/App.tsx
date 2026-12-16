@@ -568,9 +568,9 @@ export default function App() {
                                                 }}
                                               >
                                                 <span>{tr("Formation", "Training")}</span>
-                                                <strong>À partir de 79 €</strong>
+                                                <strong>{tr("À partir de 79 €", "From €79")}</strong>
                                                 <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
-                                                  Choisir un programme
+                                                  {tr("Choisir un programme", "Choose a course")}
                                                 </small>
                                               </button>
                                             )}
@@ -623,12 +623,12 @@ export default function App() {
                       ...(!canBook ? styles.disabled : {}),
                     }}
                   >
-                    <span>{option.activityLabel}</span>
+                    <span>{displayActivityLabel(option.activityLabel, language)}</span>
                     <strong>{euro(option.priceCents)}</strong>
                     <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                       {option.available === null
-                        ? "Disponibilité à confirmer"
-                        : `${option.available} place(s) disponible(s)`}
+                        ? tr("Disponibilité à confirmer", "Availability to be confirmed")
+                        : `${option.available} ${tr("place(s) disponible(s)", "place(s) available")}`}
                     </small>
                   </button>
                 );
