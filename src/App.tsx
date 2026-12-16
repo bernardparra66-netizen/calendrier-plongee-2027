@@ -326,8 +326,8 @@ export default function App() {
         {!selectedActivity ? (
           <div style={styles.activityGrid}>
             {[
-              { id: "baptism", label: "Baptême de plongée", detail: "À partir de 99 €" },
-              { id: "snorkeling", label: "Randonnée palmée", detail: "À partir de 49 €" },
+              { id: "baptism", label: "Baptême de plongée", detail: "Dès 8 ans · À partir de 99 €" },
+              { id: "snorkeling", label: "Randonnée palmée", detail: "Dès 7 ans · À partir de 49 €" },
               { id: "exploration", label: "Exploration – matériel inclus", detail: "À partir de 69 € · Peyrefite" },
               { id: "training", label: "Formation", detail: "À partir de 79 € · Peyrefite" },
             ].map((activity) => (
