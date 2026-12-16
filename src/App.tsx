@@ -101,16 +101,12 @@ function getWeekKey(date: string) {
   return value.toISOString().slice(0, 10);
 }
 
-function formatWeekRange(weekKey: string, month: string, language: "fr" | "en" = "fr") {
-  const firstOfMonth = new Date(`${month}-01T12:00:00`);
-  const lastOfMonth = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + 1, 0, 12);
+function formatWeekRange(weekKey: string, language: "fr" | "en" = "fr") {
   const monday = new Date(`${weekKey}T12:00:00`);
   const sunday = new Date(monday);
   sunday.setDate(sunday.getDate() + 6);
-  const start = monday < firstOfMonth ? firstOfMonth : monday;
-  const end = sunday > lastOfMonth ? lastOfMonth : sunday;
   const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
-  return language === "en" ? `${start.toLocaleDateString("en-GB", options)} – ${end.toLocaleDateString("en-GB", options)}` : `Du ${start.toLocaleDateString("fr-FR", options)} au ${end.toLocaleDateString("fr-FR", options)}`;
+  return language === "en" ? `${monday.toLocaleDateString("en-GB", options)} – ${sunday.toLocaleDateString("en-GB", options)}` : `Du ${monday.toLocaleDateString("fr-FR", options)} au ${sunday.toLocaleDateString("fr-FR", options)}`;
 }
 
 function displayActivityLabel(label: string, language: "fr" | "en") {
@@ -141,7 +137,6 @@ export default function App() {
   const [language, setLanguage] = useState<"fr" | "en">(() => typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en") ? "en" : "fr");
   const isEn = language === "en";
   const tr = (fr: string, en: string) => isEn ? en : fr;
-  const [month, setMonth] = useState("2027-06");
   const [site, setSite] = useState("all");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
@@ -168,23 +163,25 @@ export default function App() {
 
       try {
         const siteQuery = site === "all" ? "" : `&site=${site}`;
-        const response = await fetch(
-          `/api/booking/availability?month=${month}${siteQuery}`,
-          { cache: "no-store" }
+        const results = await Promise.all(
+          months.map(async (item) => {
+            const response = await fetch(
+              `/api/booking/availability?month=${item.value}${siteQuery}`,
+              { cache: "no-store" }
+            );
+            const data = await response.json();
+            if (!response.ok) {
+              throw new Error(data.error || `Impossible de charger les disponibilités de ${item.label}.`);
+            }
+            return extractSlots(data);
+          })
         );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Impossible de charger les disponibilités.");
-        }
-
-        const result = extractSlots(data);
+        const allSlots = results.flat();
 
         if (!cancelled) {
-          setSlots(result);
-          if (!result.length) {
-            setError("Aucun créneau trouvé pour cette période.");
+          setSlots(allSlots);
+          if (!allSlots.length) {
+            setError("Aucun créneau trouvé pour la saison de juin à septembre 2027.");
           }
         }
       } catch (err) {
@@ -205,7 +202,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [month, site]);
+  }, [site]);
 
   const groupedWeeks = useMemo(() => {
     const groups: Record<string, BookingSlot[]> = {};
@@ -229,8 +226,8 @@ export default function App() {
   }, [slots]);
 
   useEffect(() => {
-    setExpandedWeeks(groupedWeeks.slice(0, 2).map(([weekKey]) => weekKey));
-  }, [month, site, groupedWeeks]);
+    setExpandedWeeks(groupedWeeks.map(([weekKey]) => weekKey));
+  }, [site, groupedWeeks]);
 
   function chooseActivity(activity: string) {
     setSelectedActivity(activity);
@@ -410,21 +407,10 @@ export default function App() {
             </div>
 
         <h3 style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "end" }}>
-          <div style={{ minWidth: 0 }}>
-            <label style={styles.label}>{tr("Mois", "Month")}</label>
-            <select
-              style={styles.input}
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-            >
-              {months.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {isEn ? ({ "Juin 2027": "June 2027", "Juillet 2027": "July 2027", "Août 2027": "August 2027", "Septembre 2027": "September 2027" } as Record<string, string>)[item.label] : item.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        <p style={{ margin: "8px 0 12px", color: "#477184" }}>
+          {tr("Calendrier complet : juin, juillet, août et septembre 2027. Vous pouvez réserver dès maintenant sur les quatre mois.", "Full calendar: June, July, August and September 2027. You can book now for all four months.")}
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12, alignItems: "end" }}>
           <div style={{ minWidth: 0 }}>
             <label style={styles.label}>
               {selectedActivity === "exploration" || selectedActivity === "training"
@@ -450,7 +436,7 @@ export default function App() {
         {!loading && selectedActivity && !slots.some((slot) =>
           slot.options.some((option) => option.enabled && option.activity === selectedActivity)
         ) && (
-          <p>{tr("Aucune date ne propose cette activité pour le mois et le lieu sélectionnés.", "No dates are available for this activity in the selected month and location.")}</p>
+          <p>{tr("Aucune date ne propose cette activité pour la saison et le lieu sélectionnés.", "No dates are available for this activity in the selected month and location.")}</p>
         )}
 
         {!loading && (
@@ -486,7 +472,7 @@ export default function App() {
                     <span>
                       <strong>{tr("Semaine", "Week")} {weekIndex + 1}</strong>
                       <small style={styles.weekRange}>
-                        {formatWeekRange(weekKey, month, language)}
+                        {formatWeekRange(weekKey, language)}
                       </small>
                     </span>
                     <strong>{isExpanded ? "−" : "+"}</strong>
