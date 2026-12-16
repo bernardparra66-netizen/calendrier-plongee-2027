@@ -100,6 +100,7 @@ type ParticipantInput = {
   clothingSize: string;
   finSize: string;
   age: number | null;
+  divingLevel: string | null;
 };
 
 export class BookingError extends Error {
@@ -595,8 +596,8 @@ export async function createBookingHold(args: {
     for (const person of args.participants) {
       await client.query(
         `INSERT INTO dive_participants
-           (booking_id, first_name, last_name, phone, email, clothing_size, fin_size, age)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+           (booking_id, first_name, last_name, phone, email, clothing_size, fin_size, age, diving_level)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           bookingId,
           person.firstName,
@@ -606,6 +607,7 @@ export async function createBookingHold(args: {
           person.clothingSize,
           person.finSize,
           person.age,
+          person.divingLevel,
         ],
       );
     }
