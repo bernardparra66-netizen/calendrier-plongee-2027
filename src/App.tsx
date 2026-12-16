@@ -145,7 +145,7 @@ export default function App() {
   const [site, setSite] = useState("all");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
-  const [expandedWeek, setExpandedWeek] = useState<string | null>(null);
+  const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
@@ -228,7 +228,7 @@ export default function App() {
   }, [slots]);
 
   useEffect(() => {
-    setExpandedWeek(groupedWeeks[0]?.[0] ?? null);
+    setExpandedWeeks(groupedWeeks.slice(0, 2).map(([weekKey]) => weekKey));
   }, [month, site, groupedWeeks]);
 
   function chooseActivity(activity: string) {
@@ -459,7 +459,7 @@ export default function App() {
               slot.options.some((option) => option.enabled && option.activity === selectedActivity)
             );
             if (!activityWeekSlots.length) return null;
-            const isExpanded = expandedWeek === weekKey;
+            const isExpanded = expandedWeeks.includes(weekKey);
             const days: Record<string, BookingSlot[]> = {};
 
             for (const slot of activityWeekSlots) {
@@ -473,7 +473,11 @@ export default function App() {
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() =>
-                    setExpandedWeek(isExpanded ? null : weekKey)
+                    setExpandedWeeks((current) =>
+                      isExpanded
+                        ? current.filter((key) => key !== weekKey)
+                        : [...current, weekKey]
+                    )
                   }
                   style={styles.weekToggle}
                 >
