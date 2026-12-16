@@ -143,6 +143,7 @@ export default function App() {
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
   const [expandedBaptismWeeks, setExpandedBaptismWeeks] = useState<string[]>([]);
+  const [expandedSnorkelingWeeks, setExpandedSnorkelingWeeks] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
@@ -538,11 +539,37 @@ export default function App() {
                         : tr("Choisir un jour et un horaire", "Choose a day and time")}</span>
                     </button>
                   )}
+                  {selectedActivity === "snorkeling" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedSnorkelingWeeks((current) =>
+                          current.includes(weekKey)
+                            ? current.filter((key) => key !== weekKey)
+                            : [...current, weekKey]
+                        )
+                      }
+                      style={{
+                        ...styles.option,
+                        flex: 1,
+                        alignSelf: "center",
+                        minHeight: 54,
+                        justifyContent: "center",
+                        fontSize: 14,
+                      }}
+                    >
+                      <strong>{tr("Randonnée palmée – 49 €", "Snorkelling trip – €49")}</strong>
+                      <span>{expandedSnorkelingWeeks.includes(weekKey)
+                        ? tr("Masquer les horaires", "Hide time slots")
+                        : tr("Choisir un jour et un horaire", "Choose a day and time")}</span>
+                    </button>
+                  )}
                 </div>
 
                 {isExpanded && (
                   <>
                     {(selectedActivity !== "baptism" || expandedBaptismWeeks.includes(weekKey)) &&
+                      (selectedActivity !== "snorkeling" || expandedSnorkelingWeeks.includes(weekKey)) &&
                       Object.entries(days)
                     .sort(([a], [b]) => a.localeCompare(b))
                     .map(([date, daySlots]) => (
