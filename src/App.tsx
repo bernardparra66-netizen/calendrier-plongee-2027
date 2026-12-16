@@ -44,10 +44,10 @@ type BookingSlot = {
 };
 
 const months = [
-  { value: "2027-06", label: tr("Juin 2027", "June 2027") },
-  { value: "2027-07", label: tr("Juillet 2027", "July 2027") },
-  { value: "2027-08", label: tr("Août 2027", "August 2027") },
-  { value: "2027-09", label: tr("Septembre 2027", "September 2027") },
+  { value: "2027-06", label: "Juin 2027" },
+  { value: "2027-07", label: "Juillet 2027" },
+  { value: "2027-08", label: "Août 2027" },
+  { value: "2027-09", label: "Septembre 2027" },
 ];
 
 const emptyParticipant = (): Participant => ({
@@ -387,7 +387,7 @@ export default function App() {
         >
           {months.map((item) => (
             <option key={item.value} value={item.value}>
-              {item.label}
+              {isEn ? ({ "Juin 2027": "June 2027", "Juillet 2027": "July 2027", "Août 2027": "August 2027", "Septembre 2027": "September 2027" } as Record<string, string>)[item.label] : item.label}
             </option>
           ))}
         </select>
