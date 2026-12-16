@@ -855,12 +855,14 @@ const styles: Record<string, React.CSSProperties> = {
   },
   bookingSummary: {
     display: "grid",
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-    gap: 16,
+    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+    alignItems: "center",
+    gap: 10,
     margin: "16px 0 22px",
-    padding: 16,
+    padding: 12,
     background: "#f3f8fa",
     borderRadius: 10,
+    fontSize: 13,
   },
   activityChoice: {
     display: "flex",
