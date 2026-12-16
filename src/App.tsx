@@ -575,6 +575,7 @@ export default function App() {
             <p>Sélectionnez le programme souhaité :</p>
             {selectedSlot.options
               .filter((option) => option.enabled && option.activity === "training")
+              .sort((a, b) => a.priceCents - b.priceCents)
               .map((option) => {
                 const canBook =
                   selectedSlot.enabled &&
