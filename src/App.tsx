@@ -714,8 +714,13 @@ export default function App() {
                   <input style={styles.input} type="number" value={person.finSize} onChange={(e) => updateParticipant(index, "finSize", e.target.value)} />
                 </div>
                 <div>
-                  <label style={styles.label}>{tr("Âge", "Age")}</label>
-                  <input style={styles.input} type="number" min="1" max="120" value={person.age ?? ""} onChange={(e) => updateParticipant(index, "age", e.target.value)} />
+                  <label style={styles.label}>{tr("Âge du participant (mineur : de 7 ans à 17 ans)", "Participant age (minor: 7 to 17 years)")}</label>
+                  <select style={styles.input} value={person.age ?? ""} onChange={(e) => updateParticipant(index, "age", e.target.value)}>
+                    <option value="">{tr("Choisir l'âge", "Choose age")}</option>
+                    {Array.from({ length: 114 }, (_, i) => i + 7).map((age) => (
+                      <option key={age} value={age}>{age} {tr("ans", "years")}</option>
+                    ))}
+                  </select>
                 </div>
                 {(selectedActivity === "exploration" || selectedActivity === "training") && (
                   <div>
