@@ -452,8 +452,9 @@ export default function App() {
           <p>{tr("Aucune date ne propose cette activité pour le mois et le lieu sélectionnés.", "No dates are available for this activity in the selected month and location.")}</p>
         )}
 
-        {!loading &&
-          groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
+        {!loading && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "start" }}>
+          {groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
             const activityWeekSlots = weekSlots.filter((slot) =>
               slot.options.some((option) => option.enabled && option.activity === selectedActivity)
             );
@@ -608,6 +609,8 @@ export default function App() {
               </div>
             );
           })}
+          </div>
+        )}
           </>
         )}
       </section>
