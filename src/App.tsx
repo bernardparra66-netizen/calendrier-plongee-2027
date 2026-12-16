@@ -454,7 +454,7 @@ export default function App() {
         )}
 
         {!loading && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12, alignItems: "start" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "start" }}>
           {groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
             const activityWeekSlots = weekSlots.filter((slot) =>
               slot.options.some((option) => option.enabled && option.activity === selectedActivity)
