@@ -283,6 +283,7 @@ export default function App() {
         !person.email.trim() ||
         !person.clothingSize.trim() ||
         !person.finSize.trim() ||
+        person.age === null || person.age < 7 || person.age > 17 ||
         ((selectedActivity === "exploration" || selectedActivity === "training") &&
           (!person.divingLevel ||
             (person.divingLevel === "Autre niveau" && !person.otherDivingLevel.trim())))
@@ -714,10 +715,10 @@ export default function App() {
                   <input style={styles.input} type="number" value={person.finSize} onChange={(e) => updateParticipant(index, "finSize", e.target.value)} />
                 </div>
                 <div>
-                  <label style={styles.label}>{tr("Âge du participant (mineur : de 7 ans à 17 ans)", "Participant age (minor: 7 to 17 years)")}</label>
+                  <label style={styles.label}>{tr("Âge du mineur *", "Minor's age *")}</label>
                   <select style={styles.input} value={person.age ?? ""} onChange={(e) => updateParticipant(index, "age", e.target.value)}>
                     <option value="">{tr("Choisir l'âge", "Choose age")}</option>
-                    {Array.from({ length: 114 }, (_, i) => i + 7).map((age) => (
+                    {Array.from({ length: 11 }, (_, i) => i + 7).map((age) => (
                       <option key={age} value={age}>{age} {tr("ans", "years")}</option>
                     ))}
                   </select>
