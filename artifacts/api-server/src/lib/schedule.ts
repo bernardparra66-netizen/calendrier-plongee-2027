@@ -55,6 +55,15 @@ export async function seedSeasonSchedule() {
             eq(diveSlotOptions.trainingProgram, "decouverte"),
           ),
         );
+      await tx
+        .update(diveSlotOptions)
+        .set({ capacity: 2 })
+        .where(
+          and(
+            eq(diveSlotOptions.activity, "training"),
+            eq(diveSlotOptions.trainingProgram, "pe12"),
+          ),
+        );
       logger.info("2027 diving schedule already initialized; prices and training capacities verified");
       return;
     }
