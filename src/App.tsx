@@ -546,10 +546,12 @@ export default function App() {
                               )}
                               <div style={styles.timeGrid}>
                                 {periodSlots.map((slot) => (
-                                  <div key={slot.id} style={styles.timeCard}>
-                                    <strong style={styles.timeCardTitle}>
-                                      {slot.startTime.slice(0, 5)}
-                                    </strong>
+                                  <div key={slot.id} style={selectedActivity === "baptism" ? { minWidth: 0 } : styles.timeCard}>
+                                    {selectedActivity !== "baptism" && (
+                                      <strong style={styles.timeCardTitle}>
+                                        {slot.startTime.slice(0, 5)}
+                                      </strong>
+                                    )}
                                     <div style={styles.timeCardOptions}>
                                       {(() => {
                                         const isGroupedTraining =
@@ -594,7 +596,7 @@ export default function App() {
                                                   }}
                                                 >
                                                   {selectedActivity === "baptism" ? (
-                                                    <span>{tr("Choisir ce créneau", "Select this time slot")}</span>
+                                                    <span>{slot.startTime.slice(0, 5)} · {tr("Choisir ce créneau", "Select this time slot")}</span>
                                                   ) : (
                                                     <>
                                                       <span>{displayActivityLabel(option.activityLabel, language)}</span>
