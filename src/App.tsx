@@ -44,10 +44,10 @@ type BookingSlot = {
 };
 
 const months = [
-  { value: "2027-06", label: "Juin 2027" },
-  { value: "2027-07", label: "Juillet 2027" },
-  { value: "2027-08", label: "Août 2027" },
-  { value: "2027-09", label: "Septembre 2027" },
+  { value: "2027-06", label: tr("Juin 2027", "June 2027") },
+  { value: "2027-07", label: tr("Juillet 2027", "July 2027") },
+  { value: "2027-08", label: tr("Août 2027", "August 2027") },
+  { value: "2027-09", label: tr("Septembre 2027", "September 2027") },
 ];
 
 const emptyParticipant = (): Participant => ({
@@ -86,8 +86,8 @@ function extractSlots(data: unknown): BookingSlot[] {
   return [];
 }
 
-function formatDate(date: string) {
-  return new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", {
+function formatDate(date: string, language: "fr" | "en" = "fr") {
+  return new Date(`${date}T12:00:00`).toLocaleDateString(language === "en" ? "en-GB" : "fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -101,7 +101,7 @@ function getWeekKey(date: string) {
   return value.toISOString().slice(0, 10);
 }
 
-function formatWeekRange(weekKey: string, month: string) {
+function formatWeekRange(weekKey: string, month: string, language: "fr" | "en" = "fr") {
   const firstOfMonth = new Date(`${month}-01T12:00:00`);
   const lastOfMonth = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth() + 1, 0, 12);
   const monday = new Date(`${weekKey}T12:00:00`);
@@ -110,7 +110,7 @@ function formatWeekRange(weekKey: string, month: string) {
   const start = monday < firstOfMonth ? firstOfMonth : monday;
   const end = sunday > lastOfMonth ? lastOfMonth : sunday;
   const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
-  return `Du ${start.toLocaleDateString("fr-FR", options)} au ${end.toLocaleDateString("fr-FR", options)}`;
+  return language === "en" ? `${start.toLocaleDateString("en-GB", options)} – ${end.toLocaleDateString("en-GB", options)}` : `Du ${start.toLocaleDateString("fr-FR", options)} au ${end.toLocaleDateString("fr-FR", options)}`;
 }
 
 function euro(cents: number) {
@@ -121,6 +121,9 @@ function euro(cents: number) {
 }
 
 export default function App() {
+  const [language, setLanguage] = useState<"fr" | "en">(() => typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en") ? "en" : "fr");
+  const isEn = language === "en";
+  const tr = (fr: string, en: string) => isEn ? en : fr;
   const [month, setMonth] = useState("2027-06");
   const [site, setSite] = useState("all");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
@@ -327,6 +330,14 @@ export default function App() {
 
   return (
     <main style={styles.page}>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+        <label style={{ fontSize: 13, color: "#477184" }}>
+          <span style={{ marginRight: 8 }}>Language / Langue</span>
+          <select aria-label="Language / Langue" value={language} onChange={(e) => setLanguage(e.target.value as "fr" | "en")} style={{ padding: "6px 9px", borderRadius: 7, border: "1px solid #b8ccd5", background: "white", color: "#17364a" }}>
+            <option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option>
+          </select>
+        </label>
+      </div>
       <header style={styles.header}>
         <img
           src="https://image.jimcdn.com/app/cms/image/transf/dimension%3D1040x10000%3Aformat%3Djpg/path/sff20fd8675eb3704/image/ia2b76c50418a8710/version/1668079663/image.jpg"
@@ -336,15 +347,15 @@ export default function App() {
       </header>
 
       <section style={styles.panel}>
-        <h2>1. Choisissez votre activité</h2>
+        <h2>{tr("1. Choisissez votre activité", "1. Choose your activity")}</h2>
 
         {!selectedActivity ? (
           <div style={styles.activityGrid}>
             {[
-              { id: "baptism", label: "Baptême de plongée", detail: "Dès 8 ans · À partir de 99 €" },
-              { id: "snorkeling", label: "Randonnée palmée", detail: "Dès 7 ans · À partir de 49 €" },
-              { id: "exploration", label: "Exploration – matériel inclus", detail: "À partir de 69 € · Peyrefite" },
-              { id: "training", label: "Formation", detail: "À partir de 79 € · Peyrefite" },
+              { id: "baptism", label: tr("Baptême de plongée", "Scuba diving baptism"), detail: tr("Dès 8 ans · À partir de 99 €", "From age 8 · From €99") },
+              { id: "snorkeling", label: tr("Randonnée palmée", "Snorkelling trip"), detail: tr("Dès 7 ans · À partir de 49 €", "From age 7 · From €49") },
+              { id: "exploration", label: tr("Exploration – matériel inclus", "Guided dive – equipment included"), detail: tr("À partir de 69 € · Peyrefite", "From €69 · Peyrefite") },
+              { id: "training", label: tr("Formation", "Training"), detail: tr("À partir de 79 € · Peyrefite", "From €79 · Peyrefite") },
             ].map((activity) => (
               <button
                 key={activity.id}
@@ -361,14 +372,14 @@ export default function App() {
           <>
             <div style={styles.selectedActivity}>
               <div>
-                <strong>Activité choisie :</strong>{" "}
-                {({ baptism: "Baptême de plongée", snorkeling: "Randonnée palmée", exploration: "Exploration – matériel inclus", training: "Formation" } as Record<string, string>)[selectedActivity]}
+                <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
+                {({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration – matériel inclus", "Guided dive – equipment included"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}
               </div>
-              <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>Changer</button>
+              <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>{tr("Changer", "Change")}</button>
             </div>
 
-        <h3 style={styles.stepTitle}>2. Choisissez une date</h3>
-        <label style={styles.label}>Mois</label>
+        <h3 style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
+        <label style={styles.label}>{tr("Mois", "Month")}</label>
         <select
           style={styles.input}
           value={month}
@@ -383,8 +394,8 @@ export default function App() {
 
         <label style={styles.label}>
           {selectedActivity === "exploration" || selectedActivity === "training"
-            ? "Lieu de plongée (Peyrefite uniquement)"
-            : "Lieu de plongée"}
+            ? tr("Lieu de plongée (Peyrefite uniquement)", "Dive site (Peyrefite only)")
+            : tr("Lieu de plongée", "Dive site")}
         </label>
         <select
           style={styles.input}
@@ -392,18 +403,18 @@ export default function App() {
           value={site}
           onChange={(e) => setSite(e.target.value)}
         >
-          <option value="all">Tous les lieux</option>
-          <option value="racou">Plage du Racou – Argelès-sur-Mer</option>
-          <option value="peyrefite">Réserve naturelle marine – Plage de Peyrefite – Cerbère</option>
+          <option value="all">{tr("Tous les lieux", "All locations")}</option>
+          <option value="racou">{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</option>
+          <option value="peyrefite">{tr("Réserve naturelle marine – Plage de Peyrefite – Cerbère", "Marine Nature Reserve – Peyrefite Beach – Cerbère")}</option>
         </select>
 
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
-        <h3 style={styles.stepTitle}>3. Choisissez un horaire</h3>
+        <h3 style={styles.stepTitle}>{tr("3. Choisissez un horaire", "3. Choose a time")}</h3>
         {!loading && selectedActivity && !slots.some((slot) =>
           slot.options.some((option) => option.enabled && option.activity === selectedActivity)
         ) && (
-          <p>Aucune date ne propose cette activité pour le mois et le lieu sélectionnés.</p>
+          <p>{tr("Aucune date ne propose cette activité pour le mois et le lieu sélectionnés.", "No dates are available for this activity in the selected month and location.")}</p>
         )}
 
         {!loading &&
@@ -431,9 +442,9 @@ export default function App() {
                   style={styles.weekToggle}
                 >
                   <span>
-                    <strong>Semaine {weekIndex + 1}</strong>
+                    <strong>{tr("Semaine", "Week")} {weekIndex + 1}</strong>
                     <small style={styles.weekRange}>
-                      {formatWeekRange(weekKey, month)}
+                      {formatWeekRange(weekKey, month, language)}
                     </small>
                   </span>
                   <strong>{isExpanded ? "−" : "+"}</strong>
@@ -444,13 +455,13 @@ export default function App() {
                     .sort(([a], [b]) => a.localeCompare(b))
                     .map(([date, daySlots]) => (
                       <div key={date} style={styles.day}>
-                        <h3 style={styles.dayTitle}>{formatDate(date)}</h3>
+                        <h3 style={styles.dayTitle}>{formatDate(date, language)}</h3>
 
-                        {(["Matin", "Après-midi"] as const).map((period) => {
+                        {([tr("Matin", "Morning"), tr("Après-midi", "Afternoon")] as const).map((period) => {
                           const periodSlots = daySlots
                             .filter((slot) => slot.options.some((option) => option.enabled && option.activity === selectedActivity))
                             .filter((slot) =>
-                              period === "Matin"
+                              period === tr("Matin", "Morning")
                                 ? slot.startTime < "12:30"
                                 : slot.startTime >= "12:30"
                             )
@@ -460,7 +471,7 @@ export default function App() {
 
                           return (
                             <div key={period} style={styles.period}>
-                              {period !== "Matin" && (
+                              {period !== tr("Matin", "Morning") && (
                                 <h4 style={styles.periodTitle}>{period}</h4>
                               )}
                               <div style={styles.timeGrid}>
@@ -517,7 +528,7 @@ export default function App() {
                                                   <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                     {option.available === null
                                                       ? "Disponibilité à confirmer"
-                                                      : `${option.available} place(s) disponible(s)`}
+                                                      : `${option.available} ${tr("place(s) disponible(s)", "place(s) available")}`}
                                                   </small>
                                                 </button>
                                               );
@@ -540,7 +551,7 @@ export default function App() {
                                                   ...(!groupCanBook ? styles.disabled : {}),
                                                 }}
                                               >
-                                                <span>Formation</span>
+                                                <span>{tr("Formation", "Training")}</span>
                                                 <strong>À partir de 79 €</strong>
                                                 <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                   Choisir un programme
@@ -569,12 +580,12 @@ export default function App() {
       {selectedSlot && !selectedOption &&
         selectedSlot.options.some((option) => option.enabled && option.activity === "training") && (
           <section style={styles.panel}>
-            <h2>Choisir votre formation</h2>
+            <h2>{tr("Choisir votre formation", "Choose your training course")}</h2>
             <p>
-              <strong>Date :</strong> {formatDate(selectedSlot.date)} ·
-              <strong> Heure :</strong> {selectedSlot.startTime.slice(0, 5)}
+              <strong>{tr("Date :", "Date:")}</strong> {formatDate(selectedSlot.date, language)} ·
+              <strong> {tr("Heure :", "Time:")}</strong> {selectedSlot.startTime.slice(0, 5)}
             </p>
-            <p>Sélectionnez le programme souhaité :</p>
+            <p>{tr("Sélectionnez le programme souhaité :", "Select your preferred course:")}</p>
             {selectedSlot.options
               .filter((option) => option.enabled && option.activity === "training")
               .sort((a, b) => a.priceCents - b.priceCents)
@@ -611,7 +622,7 @@ export default function App() {
 
       {selectedSlot && selectedOption && (
         <section style={styles.panel}>
-          <h2>Votre réservation</h2>
+          <h2>{tr("Votre réservation", "Your booking")}</h2>
 
           <p>
             <strong>Date :</strong> {formatDate(selectedSlot.date)}
@@ -620,17 +631,17 @@ export default function App() {
             <strong>Heure :</strong> {selectedSlot.startTime.slice(0, 5)}
           </p>
           <p>
-            <strong>Lieu :</strong> {selectedSlot.siteLabel}
+            <strong>{tr("Lieu :", "Location:")}</strong> {selectedSlot.siteLabel}
           </p>
           <p>
-            <strong>Activité :</strong> {selectedOption.activityLabel}
+            <strong>{tr("Activité :", "Activity:")}</strong> {selectedOption.activityLabel}
           </p>
           <p>
-            <strong>Tarif par personne :</strong>{" "}
+            <strong>{tr("Tarif par personne :", "Price per person:")}</strong>{" "}
             {euro(selectedOption.priceCents)}
           </p>
 
-          <label style={styles.label}>Nombre de participants</label>
+          <label style={styles.label}>{tr("Nombre de participants", "Number of participants")}</label>
           <select
             style={styles.input}
             value={participants.length}
@@ -647,9 +658,9 @@ export default function App() {
 
           {participants.map((person, index) => (
             <div key={index} style={styles.person}>
-              <h3>Participant {index + 1}</h3>
+              <h3>{tr("Participant", "Participant")} {index + 1}</h3>
 
-              <label style={styles.label}>Prénom *</label>
+              <label style={styles.label}>{tr("Prénom *", "First name *")}</label>
               <input
                 style={styles.input}
                 value={person.firstName}
@@ -658,7 +669,7 @@ export default function App() {
                 }
               />
 
-              <label style={styles.label}>Nom *</label>
+              <label style={styles.label}>{tr("Nom *", "Last name *")}</label>
               <input
                 style={styles.input}
                 value={person.lastName}
@@ -667,7 +678,7 @@ export default function App() {
                 }
               />
 
-              <label style={styles.label}>Téléphone *</label>
+              <label style={styles.label}>{tr("Téléphone *", "Phone *")}</label>
               <input
                 style={styles.input}
                 type="tel"
@@ -677,7 +688,7 @@ export default function App() {
                 }
               />
 
-              <label style={styles.label}>Adresse e-mail *</label>
+              <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
               <input
                 style={styles.input}
                 type="email"
@@ -687,17 +698,17 @@ export default function App() {
                 }
               />
 
-              <label style={styles.label}>Taille de combinaison *</label>
+              <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
               <input
                 style={styles.input}
-                placeholder="Exemple : M, L, XL"
+                placeholder={tr("Exemple : M, L, XL", "For example: M, L, XL")}
                 value={person.clothingSize}
                 onChange={(e) =>
                   updateParticipant(index, "clothingSize", e.target.value)
                 }
               />
 
-              <label style={styles.label}>Pointure des palmes *</label>
+              <label style={styles.label}>{tr("Pointure des palmes *", "Fin size *")}</label>
               <input
                 style={styles.input}
                 type="number"
@@ -707,7 +718,7 @@ export default function App() {
                 }
               />
 
-              <label style={styles.label}>Âge</label>
+              <label style={styles.label}>{tr("Âge", "Age")}</label>
               <input
                 style={styles.input}
                 type="number"
@@ -721,7 +732,7 @@ export default function App() {
 
               {(selectedActivity === "exploration" || selectedActivity === "training") && (
                 <>
-                  <label style={styles.label}>Votre niveau de plongée *</label>
+                  <label style={styles.label}>{tr("Votre niveau de plongée *", "Your diving level *")}</label>
                   <select
                     style={styles.input}
                     value={person.divingLevel}
@@ -732,19 +743,19 @@ export default function App() {
                       }
                     }}
                   >
-                    <option value="">Choisissez votre niveau</option>
+                    <option value="">{tr("Choisissez votre niveau", "Choose your level")}</option>
                     <option value="PE12">PE12</option>
-                    <option value="Niveau 1">Niveau 1</option>
-                    <option value="Niveau 2">Niveau 2</option>
-                    <option value="Niveau 3">Niveau 3</option>
+                    <option value="Niveau 1">{tr("Niveau 1", "Level 1")}</option>
+                    <option value="Niveau 2">{tr("Niveau 2", "Level 2")}</option>
+                    <option value="Niveau 3">{tr("Niveau 3", "Level 3")}</option>
                     <option value="Open Water">Open Water</option>
                     <option value="Advanced">Advanced</option>
-                    <option value="Autre niveau">Autre niveau</option>
+                    <option value="Autre niveau">{tr("Autre niveau", "Other level")}</option>
                   </select>
                   {person.divingLevel === "Autre niveau" && (
                     <input
                       style={styles.input}
-                      placeholder="Précisez votre niveau"
+                      placeholder={tr("Précisez votre niveau", "Please specify your level")}
                       maxLength={80}
                       value={person.otherDivingLevel}
                       onChange={(e) =>
@@ -756,11 +767,11 @@ export default function App() {
               )}
             </div>
           ))}
-          <label style={styles.label}>Code promo (tarif camping)</label>
+          <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
           <input
             style={styles.input}
             type="text"
-            placeholder="Exemple : ete2027"
+            placeholder={tr("Exemple : ete2027", "For example: ete2027")}
             value={promoCode}
             onChange={(e) => setPromoCode(e.target.value)}
           />
@@ -778,17 +789,17 @@ export default function App() {
             disabled={sending}
             onClick={checkout}
           >
-            {sending ? "Préparation du paiement..." : "Réserver et payer en ligne"}
+            {sending ? tr("Préparation du paiement...", "Preparing payment...") : tr("Réserver et payer en ligne", "Book and pay online")}
           </button>
 
           <p style={styles.small}>
-            Votre réservation sera finalisée après validation du paiement.
+            {tr("Votre réservation sera finalisée après validation du paiement.", "Your booking will be confirmed once payment has been completed.")}
           </p>
         </section>
       )}
 
       <footer style={styles.footer}>
-        Association plongée – Côte Vermeille – Saison 2027
+        {tr("Association plongée – Côte Vermeille – Saison 2027", "Diving Association – Côte Vermeille – 2027 Season")}
       </footer>
     </main>
   );
