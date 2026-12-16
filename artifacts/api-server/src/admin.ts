@@ -99,8 +99,9 @@ async function loadAdminBooking(bookingId: string) {
     clothing_size: string;
     fin_size: string;
     age: number | null;
+    diving_level: string | null;
   }>(
-    `SELECT id, first_name, last_name, phone, email, clothing_size, fin_size, age
+    `SELECT id, first_name, last_name, phone, email, clothing_size, fin_size, age, diving_level
        FROM dive_participants
       WHERE booking_id = $1
       ORDER BY id`,
@@ -126,6 +127,7 @@ async function loadAdminBooking(bookingId: string) {
       clothingSize: person.clothing_size,
       finSize: person.fin_size,
       age: person.age,
+      divingLevel: person.diving_level,
     })),
     createdAt: booking.created_at.toISOString(),
   };
