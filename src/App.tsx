@@ -349,9 +349,9 @@ export default function App() {
     <main style={styles.page}>
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
         <label style={{ fontSize: 13, color: "#477184" }}>
-          <span style={{ marginRight: 8 }}>Language / Langue</span>
+          <span style={{ marginRight: 8 }}>🇫🇷 🇬🇧 Language / Langue</span>
           <select aria-label="Language / Langue" value={language} onChange={(e) => setLanguage(e.target.value as "fr" | "en")} style={{ padding: "6px 9px", borderRadius: 7, border: "1px solid #b8ccd5", background: "white", color: "#17364a" }}>
-            <option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option>
+            <option value="fr">Français</option><option value="en">English</option>
           </select>
         </label>
       </div>
