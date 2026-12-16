@@ -349,7 +349,19 @@ export default function App() {
     <main style={styles.page}>
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
         <label style={{ fontSize: 13, color: "#477184" }}>
-          <span style={{ marginRight: 8 }}>🇫🇷 🇬🇧 Language / Langue</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 8 }}>
+            <svg width="20" height="14" viewBox="0 0 20 14" role="img" aria-label="Drapeau français" style={{ borderRadius: 2, boxShadow: "0 0 1px #567" }}>
+              <rect width="6.67" height="14" fill="#0055A4" /><rect x="6.67" width="6.66" height="14" fill="#FFFFFF" /><rect x="13.33" width="6.67" height="14" fill="#EF4135" />
+            </svg>
+            <svg width="20" height="14" viewBox="0 0 60 30" role="img" aria-label="Drapeau britannique" style={{ borderRadius: 2, boxShadow: "0 0 1px #567" }}>
+              <rect width="60" height="30" fill="#012169" />
+              <path d="M0 0L60 30M60 0L0 30" stroke="#FFFFFF" strokeWidth="6" />
+              <path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" strokeWidth="2.5" />
+              <path d="M30 0V30M0 15H60" stroke="#FFFFFF" strokeWidth="10" />
+              <path d="M30 0V30M0 15H60" stroke="#C8102E" strokeWidth="5.5" />
+            </svg>
+            <span>Language / Langue</span>
+          </span>
           <select aria-label="Language / Langue" value={language} onChange={(e) => setLanguage(e.target.value as "fr" | "en")} style={{ padding: "6px 9px", borderRadius: 7, border: "1px solid #b8ccd5", background: "white", color: "#17364a" }}>
             <option value="fr">Français</option><option value="en">English</option>
           </select>
