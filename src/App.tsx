@@ -438,7 +438,7 @@ export default function App() {
 
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
           {months.map((month) => {
             const active = selectedMonth === month.value;
             return (
