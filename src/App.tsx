@@ -588,6 +588,9 @@ export default function App() {
                                                   onClick={() => chooseOption(slot, option)}
                                                   style={{
                                                     ...styles.option,
+                                                    ...(selectedActivity === "baptism"
+                                                      ? { flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, padding: "5px 4px", textAlign: "center" as const }
+                                                      : {}),
                                                     ...(selectedOption?.id === option.id &&
                                                     selectedSlot?.id === slot.id
                                                       ? styles.optionSelected
@@ -596,7 +599,10 @@ export default function App() {
                                                   }}
                                                 >
                                                   {selectedActivity === "baptism" ? (
-                                                    <span>{slot.startTime.slice(0, 5)} · {tr("Choisir ce créneau", "Select this time slot")}</span>
+                                                    <>
+                                                      <strong>{slot.startTime.slice(0, 5)}</strong>
+                                                      <span>{tr("Choisir ce créneau", "Select this time slot")}</span>
+                                                    </>
                                                   ) : (
                                                     <>
                                                       <span>{displayActivityLabel(option.activityLabel, language)}</span>
