@@ -409,34 +409,39 @@ export default function App() {
             </div>
 
         <h3 style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
-        <label style={styles.label}>{tr("Mois", "Month")}</label>
-        <select
-          style={styles.input}
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-        >
-          {months.map((item) => (
-            <option key={item.value} value={item.value}>
-              {isEn ? ({ "Juin 2027": "June 2027", "Juillet 2027": "July 2027", "Août 2027": "August 2027", "Septembre 2027": "September 2027" } as Record<string, string>)[item.label] : item.label}
-            </option>
-          ))}
-        </select>
-
-        <label style={styles.label}>
-          {selectedActivity === "exploration" || selectedActivity === "training"
-            ? tr("Lieu de plongée (Peyrefite uniquement)", "Dive site (Peyrefite only)")
-            : tr("Lieu de plongée", "Dive site")}
-        </label>
-        <select
-          style={styles.input}
-          disabled={selectedActivity === "exploration" || selectedActivity === "training"}
-          value={site}
-          onChange={(e) => setSite(e.target.value)}
-        >
-          <option value="all">{tr("Tous les lieux", "All locations")}</option>
-          <option value="racou">{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</option>
-          <option value="peyrefite">{tr("Réserve naturelle marine – Plage de Peyrefite – Cerbère", "Marine Nature Reserve – Peyrefite Beach – Cerbère")}</option>
-        </select>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "end" }}>
+          <div style={{ minWidth: 0 }}>
+            <label style={styles.label}>{tr("Mois", "Month")}</label>
+            <select
+              style={styles.input}
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+            >
+              {months.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {isEn ? ({ "Juin 2027": "June 2027", "Juillet 2027": "July 2027", "Août 2027": "August 2027", "Septembre 2027": "September 2027" } as Record<string, string>)[item.label] : item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <label style={styles.label}>
+              {selectedActivity === "exploration" || selectedActivity === "training"
+                ? tr("Lieu de plongée (Peyrefite uniquement)", "Dive site (Peyrefite only)")
+                : tr("Lieu de plongée", "Dive site")}
+            </label>
+            <select
+              style={styles.input}
+              disabled={selectedActivity === "exploration" || selectedActivity === "training"}
+              value={site}
+              onChange={(e) => setSite(e.target.value)}
+            >
+              <option value="all">{tr("Tous les lieux", "All locations")}</option>
+              <option value="racou">{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</option>
+              <option value="peyrefite">{tr("Réserve naturelle marine – Plage de Peyrefite – Cerbère", "Marine Nature Reserve – Peyrefite Beach – Cerbère")}</option>
+            </select>
+          </div>
+        </div>
 
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
