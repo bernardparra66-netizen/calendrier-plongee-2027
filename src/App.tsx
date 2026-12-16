@@ -727,7 +727,7 @@ export default function App() {
                   <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
                   <input style={styles.input} type="email" value={person.email} onChange={(e) => updateParticipant(index, "email", e.target.value)} />
                 </div>
-                <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+                <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
                 <div>
                   <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
                   <select style={styles.input} value={person.clothingSize} onChange={(e) => updateParticipant(index, "clothingSize", e.target.value)}>
@@ -751,6 +751,16 @@ export default function App() {
                   </select>
                 </div>
                 </div>
+                  <div>
+                    <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
+                    <input
+                      style={styles.input}
+                      type="text"
+                      placeholder={tr("Exemple : ete2027", "For example: ete2027")}
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                    />
+                  </div>
                 {(selectedActivity === "exploration" || selectedActivity === "training") && (
                   <div>
                     <label style={styles.label}>{tr("Votre niveau de plongée *", "Your diving level *")}</label>
@@ -778,14 +788,7 @@ export default function App() {
               </div>
             </div>
           ))}
-          <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
-          <input
-            style={styles.input}
-            type="text"
-            placeholder={tr("Exemple : ete2027", "For example: ete2027")}
-            value={promoCode}
-            onChange={(e) => setPromoCode(e.target.value)}
-          />
+
           <h3 style={styles.total}>
             Total : {euro(
               (promoCode.trim().toLowerCase() === "ete2027" &&
