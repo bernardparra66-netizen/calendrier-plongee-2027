@@ -379,7 +379,7 @@ export default function App() {
         >
           <option value="all">Tous les lieux</option>
           <option value="racou">Le Racou – Argelès-sur-Mer</option>
-          <option value="peyrefite">Plage de Peyrefite – Cerbère</option>
+          <option value="peyrefite">Réserve naturelle marine – Plage de Peyrefite – Cerbère</option>
         </select>
 
         {loading && <p>Chargement des disponibilités...</p>}
