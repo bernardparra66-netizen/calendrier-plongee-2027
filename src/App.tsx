@@ -460,7 +460,9 @@ export default function App() {
 
                           return (
                             <div key={period} style={styles.period}>
-                              <h4 style={styles.periodTitle}>{period}</h4>
+                              {period !== "Matin" && (
+                                <h4 style={styles.periodTitle}>{period}</h4>
+                              )}
                               <div style={styles.timeGrid}>
                                 {periodSlots.map((slot) => (
                                   <div key={slot.id} style={styles.timeCard}>
