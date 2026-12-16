@@ -32,7 +32,7 @@ const activityNames: Record<Activity, string> = {
 const programNames: Record<TrainingProgram, string> = {
   decouverte: "Stage Découverte",
   pe12: "Plongeur encadré 12 m – forfait 2 plongées",
-  "pe12-to-n1": "3 plongées après PE12 vers N1",
+  "pe12-to-n1": "3 plongées après PE12 vers Niveau 1",
   niveau1: "Niveau 1 – forfait 5 plongées",
   technique: "Plongée Technique",
 };
@@ -365,7 +365,7 @@ async function readBooking(
               ELSE CASE o.training_program
                 WHEN 'decouverte' THEN 'Stage Découverte'
                 WHEN 'pe12' THEN 'Plongeur encadré 12 m – forfait 2 plongées'
-                WHEN 'pe12-to-n1' THEN '3 plongées après PE12 vers N1'
+                WHEN 'pe12-to-n1' THEN '3 plongées après PE12 vers Niveau 1'
                 WHEN 'niveau1' THEN 'Niveau 1 – forfait 5 plongées'
                 ELSE 'Plongée Technique'
               END
