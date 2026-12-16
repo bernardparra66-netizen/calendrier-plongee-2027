@@ -378,7 +378,7 @@ export default function App() {
           onChange={(e) => setSite(e.target.value)}
         >
           <option value="all">Tous les lieux</option>
-          <option value="racou">Le Racou – Argelès-sur-Mer</option>
+          <option value="racou">Plage du Racou – Argelès-sur-Mer</option>
           <option value="peyrefite">Réserve naturelle marine – Plage de Peyrefite – Cerbère</option>
         </select>
 
