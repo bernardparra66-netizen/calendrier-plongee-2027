@@ -118,7 +118,8 @@ function euro(cents: number) {
 
 export default function App() {
   const [month, setMonth] = useState("2027-06");
-  const [site, setSite] = useState("racou");
+  const [site, setSite] = useState("all");
+  const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeek, setExpandedWeek] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -141,8 +142,9 @@ export default function App() {
       setSelectedOption(null);
 
       try {
+        const siteQuery = site === "all" ? "" : `&site=${site}`;
         const response = await fetch(
-          `/api/booking/availability?month=${month}&site=${site}`,
+          `/api/booking/availability?month=${month}${siteQuery}`,
           { cache: "no-store" }
         );
 
@@ -204,6 +206,14 @@ export default function App() {
   useEffect(() => {
     setExpandedWeek(groupedWeeks[0]?.[0] ?? null);
   }, [month, site, groupedWeeks]);
+
+  function chooseActivity(activity: string) {
+    setSelectedActivity(activity);
+    setSite(activity === "exploration" || activity === "training" ? "peyrefite" : "all");
+    setSelectedSlot(null);
+    setSelectedOption(null);
+    setError("");
+  }
 
   function chooseOption(slot: BookingSlot, option: BookingOption) {
     setSelectedSlot(slot);
@@ -311,8 +321,38 @@ export default function App() {
       </header>
 
       <section style={styles.panel}>
-        <h2>Choisissez votre sortie</h2>
+        <h2>1. Choisissez votre activité</h2>
 
+        {!selectedActivity ? (
+          <div style={styles.activityGrid}>
+            {[
+              { id: "baptism", label: "Baptême de plongée", detail: "À partir de 99 €" },
+              { id: "snorkeling", label: "Randonnée palmée", detail: "À partir de 49 €" },
+              { id: "exploration", label: "Exploration – matériel inclus", detail: "À partir de 69 € · Peyrefite" },
+              { id: "training", label: "Formation", detail: "À partir de 79 € · Peyrefite" },
+            ].map((activity) => (
+              <button
+                key={activity.id}
+                type="button"
+                onClick={() => chooseActivity(activity.id)}
+                style={styles.activityChoice}
+              >
+                <strong>{activity.label}</strong>
+                <small>{activity.detail}</small>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div style={styles.selectedActivity}>
+              <div>
+                <strong>Activité choisie :</strong>{" "}
+                {({ baptism: "Baptême de plongée", snorkeling: "Randonnée palmée", exploration: "Exploration – matériel inclus", training: "Formation" } as Record<string, string>)[selectedActivity]}
+              </div>
+              <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>Changer</button>
+            </div>
+
+        <h3 style={styles.stepTitle}>2. Choisissez une date</h3>
         <label style={styles.label}>Mois</label>
         <select
           style={styles.input}
@@ -326,25 +366,36 @@ export default function App() {
           ))}
         </select>
 
-        <label style={styles.label}>Lieu de plongée</label>
+        <label style={styles.label}>
+          {selectedActivity === "exploration" || selectedActivity === "training"
+            ? "Lieu de plongée (Peyrefite uniquement)"
+            : "Lieu de plongée"}
+        </label>
         <select
           style={styles.input}
+          disabled={selectedActivity === "exploration" || selectedActivity === "training"}
           value={site}
           onChange={(e) => setSite(e.target.value)}
         >
+          <option value="all">Tous les lieux</option>
           <option value="racou">Le Racou – Argelès-sur-Mer</option>
           <option value="peyrefite">Plage de Peyrefite – Cerbère</option>
         </select>
 
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
+        <h3 style={styles.stepTitle}>3. Choisissez un horaire</h3>
 
         {!loading &&
           groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
+            const activityWeekSlots = weekSlots.filter((slot) =>
+              slot.options.some((option) => option.enabled && option.activity === selectedActivity)
+            );
+            if (!activityWeekSlots.length) return null;
             const isExpanded = expandedWeek === weekKey;
             const days: Record<string, BookingSlot[]> = {};
 
-            for (const slot of weekSlots) {
+            for (const slot of activityWeekSlots) {
               if (!days[slot.date]) days[slot.date] = [];
               days[slot.date].push(slot);
             }
@@ -377,6 +428,7 @@ export default function App() {
 
                         {(["Matin", "Après-midi"] as const).map((period) => {
                           const periodSlots = daySlots
+                            .filter((slot) => slot.options.some((option) => option.enabled && option.activity === selectedActivity))
                             .filter((slot) =>
                               period === "Matin"
                                 ? slot.startTime < "12:30"
@@ -398,13 +450,15 @@ export default function App() {
                                     <div style={styles.timeCardOptions}>
                                       {(() => {
                                         const isGroupedTraining =
-                                          site === "peyrefite" && ["11:00", "12:00"].includes(slot.startTime.slice(0, 5));
+                                          selectedActivity === "training" &&
+                                          ["11:00", "12:00"].includes(slot.startTime.slice(0, 5));
                                         const trainingOptions = slot.options.filter(
                                           (option) => option.enabled && option.activity === "training"
                                         );
                                         const visibleOptions = slot.options.filter(
                                           (option) =>
                                             option.enabled &&
+                                            option.activity === selectedActivity &&
                                             !(isGroupedTraining && option.activity === "training")
                                         );
                                         const groupCanBook =
@@ -486,6 +540,8 @@ export default function App() {
               </div>
             );
           })}
+          </>
+        )}
       </section>
 
       {selectedSlot && !selectedOption &&
@@ -712,6 +768,47 @@ const styles: Record<string, React.CSSProperties> = {
     marginBottom: 22,
     boxShadow: "0 3px 14px rgba(0,0,0,0.06)",
   },
+  activityGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: 12,
+    marginTop: 18,
+  },
+  activityChoice: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: 8,
+    minHeight: 86,
+    padding: 16,
+    border: "1px solid #9fc7d5",
+    borderRadius: 10,
+    background: "#f1f9fb",
+    color: "#16475c",
+    cursor: "pointer",
+    textAlign: "left",
+    fontSize: 15,
+  },
+  selectedActivity: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    flexWrap: "wrap",
+    margin: "14px 0 20px",
+    padding: 12,
+    borderRadius: 8,
+    background: "#edf7fa",
+  },
+  changeActivity: {
+    border: "1px solid #9fc7d5",
+    borderRadius: 7,
+    padding: "7px 10px",
+    background: "white",
+    color: "#075675",
+    cursor: "pointer",
+  },
+  stepTitle: { color: "#075675", marginTop: 20 },
   label: {
     display: "block",
     fontWeight: 600,
