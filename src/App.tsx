@@ -742,6 +742,7 @@ export default function App() {
                     <input
                       style={styles.input}
                       placeholder="Précisez votre niveau"
+                      maxLength={80}
                       value={person.otherDivingLevel}
                       onChange={(e) =>
                         updateParticipant(index, "otherDivingLevel", e.target.value)
