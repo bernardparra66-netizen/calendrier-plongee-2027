@@ -449,7 +449,6 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                <button type="button" onClick={() => document.getElementById("date-selection")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={styles.reserveInline}>{tr("Réserver", "Book")}</button>
               </div>
               <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>{tr("Changer", "Change")}</button>
             </div>
