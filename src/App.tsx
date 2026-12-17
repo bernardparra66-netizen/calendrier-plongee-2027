@@ -458,24 +458,7 @@ export default function App() {
         </>}
         {selectedDate && site && <>
         <h3 style={styles.stepTitle}>{tr("4. Choisissez un horaire", "4. Choose a time")}</h3>
-          <div style={{ minWidth: 0 }}>
-            <label style={styles.label}>
-              {selectedActivity === "exploration" || selectedActivity === "training"
-                ? tr("Lieu de plongée (Peyrefite uniquement)", "Dive site (Peyrefite only)")
-                : tr("Lieu de plongée", "Dive site")}
-            </label>
-            <select
-              style={styles.input}
-              disabled={selectedActivity === "exploration" || selectedActivity === "training"}
-              value={site}
-              onChange={(e) => setSite(e.target.value)}
-            >
-              <option value="" disabled>{tr("Sélectionnez un lieu de plongée", "Choose a dive site")}</option>
-              <option value="racou">{tr("Le Racou – Argelès-sur-Mer", "Le Racou – Argelès-sur-Mer")}</option>
-              <option value="peyrefite">{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</option>
-            </select>
-          </div>
-        </div>
+
 
 
         {!loading && selectedActivity && !visibleSlots.some((slot) =>
@@ -718,7 +701,6 @@ export default function App() {
           })}
           </div>
         )}
-        </div>
         </>}
           </>
         )}
