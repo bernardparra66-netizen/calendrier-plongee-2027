@@ -866,7 +866,7 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
+                  <label style={styles.label}>{tr("Code promo", "Promo code")}</label>
                   <input
                     style={styles.input}
                     type="text"
