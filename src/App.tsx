@@ -902,6 +902,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: "grid",
     gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
     alignItems: "center",
+    textAlign: "center",
     gap: 10,
     margin: "16px 0 22px",
     padding: 12,
