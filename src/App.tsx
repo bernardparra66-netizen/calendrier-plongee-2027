@@ -923,7 +923,7 @@ export default function App() {
       )}
 
       <footer style={styles.footer}>
-        {tr("KLIMA'quatique - Ecole de plongée -été 2027", "Diving Association – Côte Vermeille – 2027 Season")}
+        {tr("KLIMA'quatique - Ecole de plongée - été 2027", "Diving Association – Côte Vermeille – 2027 Season")}
       </footer>
     </main>
   );
