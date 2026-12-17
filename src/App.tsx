@@ -47,7 +47,7 @@ const months = [
   { value: "2027-06", label: "Juin 2027", labelEn: "June 2027" },
   { value: "2027-07", label: "Juillet 2027", labelEn: "July 2027" },
   { value: "2027-08", label: "Août 2027", labelEn: "August 2027" },
-  { value: "2027-09", label: "Septembre 2027", labelEn: "September 2027" },
+  { value: "2027-09", label: "Sept. 2027", labelEn: "Sep. 2027" },
 ];
 
 const emptyParticipant = (): Participant => ({
