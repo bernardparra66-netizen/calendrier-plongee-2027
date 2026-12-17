@@ -467,20 +467,12 @@ export default function App() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, marginTop: 8 }}>
               {datesForMonth.map((date) => {
                 const active = selectedDate === date;
-                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "left", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
+                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "left", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
               })}
             </div>
           ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
         </>}
 
-        {selectedDate && <>
-        <h3 style={styles.stepTitle}>{tr("3. Choisissez un lieu", "3. Choose a dive site")}</h3>
-        <label style={styles.label}>{selectedActivity === "exploration" || selectedActivity === "training" ? tr("Lieu de plongée (Peyrefite uniquement)", "Dive site (Peyrefite only)") : tr("Lieu de plongée", "Dive site")}</label>
-        <select style={styles.input} value={site} onChange={(e) => { setSite(e.target.value); setSelectedSlot(null); setSelectedOption(null); }} disabled={selectedActivity === "exploration" || selectedActivity === "training"}>
-          <option value="">{tr("Sélectionnez un lieu", "Choose a dive site")}</option>
-          {sitesForDate.map((siteName) => <option key={siteName} value={siteName}>{siteName === "racou" ? tr("Le Racou – Argelès-sur-Mer", "Le Racou – Argelès-sur-Mer") : tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</option>)}
-        </select>
-        </>}
         {selectedDate && site && <>
         <h3 style={styles.stepTitle}>{tr("4. Choisissez un horaire", "4. Choose a time")}</h3>
 
