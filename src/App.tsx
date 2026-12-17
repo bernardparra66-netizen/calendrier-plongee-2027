@@ -444,7 +444,7 @@ export default function App() {
                   </div>
                 ) : (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, flex: "1 1 100%", maxWidth: 520 }}>
-                    <div style={{ padding: "9px 12px", border: "1px solid #9fc7d5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
+                    <div style={{ padding: "9px 12px", border: "1px solid #e8a9ba", borderRadius: 8, background: "#f9d6df", color: "#477184", textAlign: "center" }}>
                       <strong style={{ display: "block", color: "#075675" }}>{tr("Le Racou", "Le Racou")}</strong>
                       {tr("Mardi", "Tuesday")}
                     </div>
