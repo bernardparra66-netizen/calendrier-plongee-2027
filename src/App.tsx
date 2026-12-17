@@ -406,7 +406,7 @@ export default function App() {
             {[
               { id: "baptism", label: tr("Baptême de plongée", "Scuba diving baptism"), detail: tr("Dès 8 ans · À partir de 99 €", "From age 8 · From €99") },
               { id: "snorkeling", label: tr("Randonnée palmée", "Snorkelling trip"), detail: tr("Dès 7 ans · À partir de 49 €", "From age 7 · From €49") },
-              { id: "exploration", label: tr("Exploration – matériel inclus", "Guided dive – equipment included"), detail: tr("À partir de 69 € · Peyrefite", "From €69 · Peyrefite") },
+              { id: "exploration", label: tr("Exploration", "Guided dive"), detail: tr("À partir de 69 € · Peyrefite", "From €69 · Peyrefite") },
               { id: "training", label: tr("Formation", "Training"), detail: tr("À partir de 79 € · Peyrefite", "From €79 · Peyrefite") },
             ].map((activity) => (
               <button
@@ -425,7 +425,7 @@ export default function App() {
             <div style={styles.selectedActivity}>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
-                <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration – matériel inclus", "Guided dive – equipment included"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
+                <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration", "Guided dive"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
                 {selectedActivity === "exploration" || selectedActivity === "training" ? (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, flex: "1 1 100%", maxWidth: 520 }}>
                     <div style={{ padding: "9px 12px", border: "1px solid #b8ccd5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
