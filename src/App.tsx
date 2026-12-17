@@ -464,7 +464,7 @@ export default function App() {
         {selectedMonth && <>
           <p style={{ ...styles.label, marginTop: 14 }}>{tr("Sélectionnez une date :", "Select a date:")}</p>
           {datesForMonth.length > 0 ? (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8, marginTop: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, marginTop: 8 }}>
               {datesForMonth.map((date) => {
                 const active = selectedDate === date;
                 return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "left", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
