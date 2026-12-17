@@ -378,13 +378,19 @@ export default function App() {
           title={language === "fr" ? "Translate into English" : "Traduire en français"}
           style={{ padding: 4, border: 0, background: "transparent", cursor: "pointer", lineHeight: 0 }}
         >
-          <svg width="28" height="19" viewBox="0 0 60 30" role="img" aria-label="English flag" style={{ borderRadius: 2, boxShadow: "0 0 1px #567" }}>
-            <rect width="60" height="30" fill="#012169" />
-            <path d="M0 0L60 30M60 0L0 30" stroke="#FFFFFF" strokeWidth="6" />
-            <path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" strokeWidth="2.5" />
-            <path d="M30 0V30M0 15H60" stroke="#FFFFFF" strokeWidth="10" />
-            <path d="M30 0V30M0 15H60" stroke="#C8102E" strokeWidth="5.5" />
-          </svg>
+          {language === "fr" ? (
+            <svg width="28" height="19" viewBox="0 0 60 30" role="img" aria-label="English flag" style={{ borderRadius: 2, boxShadow: "0 0 1px #567" }}>
+              <rect width="20" height="30" fill="#012169" />
+              <rect x="20" width="20" height="30" fill="#FFFFFF" />
+              <rect x="40" width="20" height="30" fill="#C8102E" />
+            </svg>
+          ) : (
+            <svg width="28" height="19" viewBox="0 0 60 30" role="img" aria-label="Drapeau français" style={{ borderRadius: 2, boxShadow: "0 0 1px #567" }}>
+              <rect width="20" height="30" fill="#002395" />
+              <rect x="20" width="20" height="30" fill="#FFFFFF" />
+              <rect x="40" width="20" height="30" fill="#ED2939" />
+            </svg>
+          )}
         </button>
       </div>
       <header style={styles.header}>
