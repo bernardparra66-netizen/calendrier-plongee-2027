@@ -137,7 +137,7 @@ export default function App() {
   const [language, setLanguage] = useState<"fr" | "en">(() => typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en") ? "en" : "fr");
   const isEn = language === "en";
   const tr = (fr: string, en: string) => isEn ? en : fr;
-  const [site, setSite] = useState("all");
+  const [site, setSite] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("2027-06");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
@@ -155,6 +155,12 @@ export default function App() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
+    if (!site) {
+      setSlots([]);
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
 
     async function loadAvailability() {
@@ -164,7 +170,7 @@ export default function App() {
       setSelectedOption(null);
 
       try {
-        const siteQuery = site === "all" ? "" : `&site=${site}`;
+        const siteQuery = `&site=${site}`;
         const results = await Promise.all(
           months.map(async (item) => {
             const response = await fetch(
@@ -238,7 +244,8 @@ export default function App() {
 
   function chooseActivity(activity: string) {
     setSelectedActivity(activity);
-    setSite(activity === "exploration" || activity === "training" ? "peyrefite" : "all");
+    setSite(activity === "exploration" || activity === "training" ? "peyrefite" : "");
+    setSlots([]);
     setSelectedSlot(null);
     setSelectedOption(null);
     setError("");
@@ -415,6 +422,8 @@ export default function App() {
 
         <h3 style={styles.stepTitle}>{tr("2. Choisissez un lieu", "2. Choose a dive site")}</h3>
         <h3 style={styles.stepTitle}>{tr("3. Choisissez une date", "3. Choose a date")}</h3>
+{site ? (
+        <>
         <p style={{ margin: "8px 0 12px", color: "#477184" }}>
           {tr("Calendrier complet : juin, juillet, août et septembre 2027. Vous pouvez réserver dès maintenant sur les quatre mois.", "Full calendar: June, July, August and September 2027. You can book now for all four months.")}
         </p>
@@ -431,9 +440,9 @@ export default function App() {
               value={site}
               onChange={(e) => setSite(e.target.value)}
             >
-              <option value="all">{tr("Tous les lieux", "All locations")}</option>
-              <option value="racou">{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</option>
-              <option value="peyrefite">{tr("Réserve naturelle marine – Plage de Peyrefite – Cerbère", "Marine Nature Reserve – Peyrefite Beach – Cerbère")}</option>
+              <option value="" disabled>{tr("Sélectionnez un lieu de plongée", "Choose a dive site")}</option>
+              <option value="racou">{tr("Le Racou – Argelès-sur-Mer", "Le Racou – Argelès-sur-Mer")}</option>
+              <option value="peyrefite">{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</option>
             </select>
           </div>
         </div>
@@ -709,6 +718,10 @@ export default function App() {
             );
           })}
           </div>
+        </>
+        ) : (
+          <p style={{ margin: "16px 0 12px", color: "#477184" }}>{tr("Choisissez un lieu de plongée pour afficher les dates disponibles.", "Choose a dive site to display available dates.")}</p>
+        )}
         )}
           </>
         )}
