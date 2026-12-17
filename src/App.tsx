@@ -44,10 +44,10 @@ type BookingSlot = {
 };
 
 const months = [
-  { value: "2027-06", label: "Juin 2027" },
-  { value: "2027-07", label: "Juillet 2027" },
-  { value: "2027-08", label: "Août 2027" },
-  { value: "2027-09", label: "Septembre 2027" },
+  { value: "2027-06", label: "Juin 2027", labelEn: "June 2027" },
+  { value: "2027-07", label: "Juillet 2027", labelEn: "July 2027" },
+  { value: "2027-08", label: "Août 2027", labelEn: "August 2027" },
+  { value: "2027-09", label: "Septembre 2027", labelEn: "September 2027" },
 ];
 
 const emptyParticipant = (): Participant => ({
@@ -463,7 +463,7 @@ export default function App() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
           {months.map((month) => {
             const active = selectedMonth === month.value;
-            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{month.label}</button>;
+            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{isEn ? month.labelEn : month.label}</button>;
           })}
         </div>
         {selectedMonth && <>
