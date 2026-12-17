@@ -139,7 +139,7 @@ export default function App() {
   const tr = (fr: string, en: string) => isEn ? en : fr;
   const [site, setSite] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedMonth, setSelectedMonth] = useState("2027-06");
+  const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
@@ -438,12 +438,17 @@ export default function App() {
             return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{month.label}</button>;
           })}
         </div>
-        <label style={styles.label}>{tr("Date de plongée", "Dive date")}</label>
-        <select style={styles.input} value={selectedDate} onChange={(e) => { setSelectedDate(e.target.value); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} disabled={loading || datesForMonth.length === 0}>
-          <option value="">{tr("Sélectionnez une date", "Choose a date")}</option>
-          {datesForMonth.map((date) => <option key={date} value={date}>{formatDate(date, language)}</option>)}
-        </select>
-        {!loading && datesForMonth.length === 0 && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
+        {selectedMonth && <>
+          <p style={{ ...styles.label, marginTop: 14 }}>{tr("Sélectionnez une date :", "Select a date:")}</p>
+          {datesForMonth.length > 0 ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8, marginTop: 8 }}>
+              {datesForMonth.map((date) => {
+                const active = selectedDate === date;
+                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "left", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
+              })}
+            </div>
+          ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
+        </>}
 
         {selectedDate && <>
         <h3 style={styles.stepTitle}>{tr("3. Choisissez un lieu", "3. Choose a dive site")}</h3>
