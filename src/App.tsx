@@ -722,7 +722,6 @@ export default function App() {
         ) : (
           <p style={{ margin: "16px 0 12px", color: "#477184" }}>{tr("Choisissez un lieu de plongée pour afficher les dates disponibles.", "Choose a dive site to display available dates.")}</p>
         )}
-        )}
           </>
         )}
       </section>
