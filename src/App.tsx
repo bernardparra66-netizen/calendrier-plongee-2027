@@ -541,7 +541,7 @@ export default function App() {
                       <strong>{tr("Baptême de plongée – 99 €", "Scuba diving baptism – €99")}</strong>
                       <span>{expandedBaptismWeeks.includes(weekKey)
                         ? tr("Masquer les horaires", "Hide time slots")
-                        : tr("Choisir un jour et un horaire", "Choose a day and time")}</span>
+                        : tr("Choisir un horaire", "Choose a time")}</span>
                     </button>
                   )}
                   {selectedActivity === "snorkeling" && (
