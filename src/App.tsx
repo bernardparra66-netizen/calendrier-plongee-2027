@@ -987,7 +987,8 @@ const styles: Record<string, React.CSSProperties> = {
   activityChoice: {
     display: "flex",
     flexDirection: "column",
-    alignItems: "flex-start",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     minHeight: 86,
     padding: 16,
@@ -996,7 +997,7 @@ const styles: Record<string, React.CSSProperties> = {
     background: "#f1f9fb",
     color: "#16475c",
     cursor: "pointer",
-    textAlign: "left",
+    textAlign: "center",
     fontSize: 15,
   },
   selectedActivity: {
