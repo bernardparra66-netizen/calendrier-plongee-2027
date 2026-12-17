@@ -102,6 +102,14 @@ function formatDateShort(date: string, language: "fr" | "en" = "fr") {
   });
 }
 
+function getDayColors(date: string) {
+  const weekday = new Date(`${date}T12:00:00`).getDay();
+  if (weekday === 2) return { background: "#fff0f3", border: "#e9b5c3" };
+  if (weekday === 4) return { background: "#dceeff", border: "#a9cbea" };
+  if (weekday === 5) return { background: "#eee2ff", border: "#cbb0ed" };
+  return { background: "#ffffff", border: "#d8e5eb" };
+}
+
 function getWeekKey(date: string) {
   const value = new Date(`${date}T12:00:00`);
   const day = (value.getDay() + 6) % 7;
@@ -480,9 +488,9 @@ export default function App() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", justifyItems: "center", gap: 8, marginTop: 8 }}>
               {datesForMonth.map((date) => {
                 const active = selectedDate === date;
-                const weekday = new Date(`${date}T12:00:00`).getDay();
-                const dayBackground = weekday === 2 ? "#f9d6df" : weekday === 4 ? "#d6eaff" : weekday === 5 ? "#d9efd9" : "#ffffff";
-                const dayBorder = weekday === 2 ? "#e8a9ba" : weekday === 4 ? "#a9cfee" : weekday === 5 ? "#a9d5ae" : "#d8e5eb";
+                const dayColors = getDayColors(date);
+                const dayBackground = dayColors.background;
+                const dayBorder = dayColors.border;
                 return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
               })}
             </div>
@@ -522,7 +530,7 @@ export default function App() {
                     {Object.entries(days)
                     .sort(([a], [b]) => a.localeCompare(b))
                     .map(([date, daySlots]) => (
-                      <div key={date} style={{ ...styles.day, background: new Date(`${date}T12:00:00`).getDay() === 2 ? "#fff0f3" : new Date(`${date}T12:00:00`).getDay() === 4 ? "#edf6ff" : new Date(`${date}T12:00:00`).getDay() === 5 ? "#eef8ef" : "#ffffff", border: `1px solid ${new Date(`${date}T12:00:00`).getDay() === 2 ? "#f2cbd5" : new Date(`${date}T12:00:00`).getDay() === 4 ? "#c9def3" : new Date(`${date}T12:00:00`).getDay() === 5 ? "#cce5cf" : "#d8e5eb"}`, borderRadius: 10, padding: "12px 14px" }}>
+                      <div key={date} style={{ ...styles.day, background: getDayColors(date).background, border: `1px solid ${getDayColors(date).border}`, borderRadius: 10, padding: "12px 14px" }}>
                         <h3 style={styles.dayTitle}>{formatDate(date, language)}</h3>
 
                         {([tr("Matin", "Morning"), tr("Après-midi", "Afternoon")] as const).map((period) => {
