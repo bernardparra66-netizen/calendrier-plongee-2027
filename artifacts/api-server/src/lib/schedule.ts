@@ -74,7 +74,27 @@ export async function seedSeasonSchedule() {
             WHERE site = 'peyrefite' AND start_time = '09:00:00'
           )
       `);
-      logger.info("2027 diving schedule already initialized; prices, capacities and Peyrefite 09:00 rules verified");
+
+      // Add the Tuesday 14:00 Racou exploration to existing databases safely.
+      await tx.execute(sql`
+        INSERT INTO dive_slots (service_date, site, start_time)
+        SELECT day::date, 'racou', '14:00:00'::time
+        FROM generate_series(${seasonStart}::date, ${seasonEnd}::date, interval '1 day') AS day
+        WHERE EXTRACT(ISODOW FROM day) = 2
+        ON CONFLICT (service_date, site, start_time) DO NOTHING
+      `);
+      await tx.execute(sql`
+        INSERT INTO dive_slot_options
+          (slot_id, option_key, activity, training_program, price_cents, camping_price_cents, capacity, duration_minutes, minimum_age, enabled)
+        SELECT id, 'exploration', 'exploration', NULL, 6900, NULL, 4, 60, NULL, true
+        FROM dive_slots
+        WHERE site = 'racou'
+          AND start_time = '14:00:00'
+          AND service_date BETWEEN ${seasonStart}::date AND ${seasonEnd}::date
+          AND EXTRACT(ISODOW FROM service_date) = 2
+        ON CONFLICT (slot_id, option_key) DO NOTHING
+      `);
+      logger.info("2027 diving schedule already initialized; prices, capacities and additional Racou exploration verified");
       return;
     }
 
@@ -93,6 +113,7 @@ export async function seedSeasonSchedule() {
         definitions.push({ serviceDate, site, startTime: timeLabel(minute) });
       }
       definitions.push({ serviceDate, site, startTime: "13:00:00" });
+      if (weekday === 2) definitions.push({ serviceDate, site, startTime: "14:00:00" });
     }
 
     await tx.insert(diveSlots).values(definitions).onConflictDoNothing();
@@ -143,7 +164,21 @@ export async function seedSeasonSchedule() {
         });
       }
 
-      if (isRacou) continue;
+      if (isRacou) {
+        if (weekday === 2 && startTime === "14:00") {
+          options.push({
+            slotId: slot.id,
+            optionKey: "exploration",
+            activity: "exploration" as const,
+            trainingProgram: null,
+            priceCents: 6_900,
+            capacity: 4,
+            durationMinutes: 60,
+            minimumAge: null,
+          });
+        }
+        continue;
+      }
       if (startTime === "09:00" || startTime === "10:00") {
         options.push({
           slotId: slot.id,
