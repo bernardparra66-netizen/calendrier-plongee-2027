@@ -451,7 +451,7 @@ export default function App() {
         {selectedDate && <>
         <h3 style={styles.stepTitle}>{tr("3. Choisissez un lieu", "3. Choose a dive site")}</h3>
         <label style={styles.label}>{selectedActivity === "exploration" || selectedActivity === "training" ? tr("Lieu de plongée (Peyrefite uniquement)", "Dive site (Peyrefite only)") : tr("Lieu de plongée", "Dive site")}</label>
-        <select style={styles.input} value={site} onChange={(e) => { setSite(e.target.value); setSelectedSlot(null); setSelectedOption(null); }} disabled={selectedActivity === "exploration" || selectedActivity === "training" || sitesForDate.length <= 1}>
+        <select style={styles.input} value={site} onChange={(e) => { setSite(e.target.value); setSelectedSlot(null); setSelectedOption(null); }} disabled={selectedActivity === "exploration" || selectedActivity === "training"}>
           <option value="">{tr("Sélectionnez un lieu", "Choose a dive site")}</option>
           {sitesForDate.map((siteName) => <option key={siteName} value={siteName}>{siteName === "racou" ? tr("Le Racou – Argelès-sur-Mer", "Le Racou – Argelès-sur-Mer") : tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</option>)}
         </select>
