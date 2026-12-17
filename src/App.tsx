@@ -600,7 +600,7 @@ export default function App() {
                                                   <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                     {option.available === null
                                                       ? "Disponibilité à confirmer"
-                                                      : `${option.available} ${tr("place(s) disponible(s)", "place(s) available")}`}
+                                                      : `${option.available} ${tr("places disponibles", "places available")}`}
                                                   </small>
                                                 </button>
                                               );
@@ -689,7 +689,7 @@ export default function App() {
                     <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                       {option.available === null
                         ? tr("Disponibilité à confirmer", "Availability to be confirmed")
-                        : `${option.available} ${tr("place(s) disponible(s)", "place(s) available")}`}
+                        : `${option.available} ${tr("places disponibles", "places available")}`}
                     </small>
                   </button>
                 );
