@@ -505,8 +505,8 @@ export default function App() {
             }
 
             return (
-              <div key={weekKey} style={styles.week}>
-                {isExpanded && (
+              <div key={weekKey}>
+                {true && (
                   <>
                     {Object.entries(days)
                     .sort(([a], [b]) => a.localeCompare(b))
