@@ -511,7 +511,7 @@ export default function App() {
                     {Object.entries(days)
                     .sort(([a], [b]) => a.localeCompare(b))
                     .map(([date, daySlots]) => (
-                      <div key={date} style={styles.day}>
+                      <div key={date} style={{ ...styles.day, background: new Date(`${date}T12:00:00`).getDay() === 2 ? "#fff0f3" : new Date(`${date}T12:00:00`).getDay() === 4 ? "#edf6ff" : new Date(`${date}T12:00:00`).getDay() === 5 ? "#eef8ef" : "#ffffff", border: `1px solid ${new Date(`${date}T12:00:00`).getDay() === 2 ? "#f2cbd5" : new Date(`${date}T12:00:00`).getDay() === 4 ? "#c9def3" : new Date(`${date}T12:00:00`).getDay() === 5 ? "#cce5cf" : "#d8e5eb"}`, borderRadius: 10, padding: "12px 14px" }}>
                         <h3 style={styles.dayTitle}>{formatDate(date, language)}</h3>
 
                         {([tr("Matin", "Morning"), tr("Après-midi", "Afternoon")] as const).map((period) => {
