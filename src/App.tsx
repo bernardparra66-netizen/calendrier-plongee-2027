@@ -868,7 +868,7 @@ export default function App() {
                 <div>
                   <label style={styles.label}>{tr("Code promo", "Promo code")}</label>
                   <input
-                    style={styles.input}
+                    style={{ ...styles.input, height: 44 }}
                     type="text"
                     placeholder={tr("Exemple : ete2027", "For example: ete2027")}
                     value={promoCode}
