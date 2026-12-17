@@ -592,6 +592,7 @@ export default function App() {
                         {([tr("Matin", "Morning"), tr("Après-midi", "Afternoon")] as const).map((period) => {
                           const periodSlots = daySlots
                             .filter((slot) => slot.options.some((option) => option.enabled && option.activity === selectedActivity))
+                            .filter((slot) => selectedActivity !== "baptism" || slot.startTime.slice(0, 5) !== "12:00")
                             .filter((slot) =>
                               period === tr("Matin", "Morning")
                                 ? slot.startTime < "12:30"
