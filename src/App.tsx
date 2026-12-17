@@ -426,11 +426,29 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
                 <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration – matériel inclus", "Guided dive – equipment included"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
-                <span style={{ color: "#477184" }}>
-                  {selectedActivity === "exploration" || selectedActivity === "training"
-                    ? tr("– Peyrefite : jeudi et vendredi", "– Peyrefite: Thursday and Friday")
-                    : tr("– Le Racou : mardi / Peyrefite : jeudi et vendredi", "– Le Racou: Tuesday / Peyrefite: Thursday and Friday")}
-                </span>
+                {selectedActivity === "exploration" || selectedActivity === "training" ? (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, flex: "1 1 100%", maxWidth: 520 }}>
+                    <div style={{ padding: "9px 12px", border: "1px solid #b8ccd5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Peyrefite", "Peyrefite")}</strong>
+                      {tr("Jeudi et vendredi", "Thursday and Friday")}
+                    </div>
+                    <div style={{ padding: "9px 12px", border: "1px solid #d8e5eb", borderRadius: 8, background: "#f7fafb", color: "#8a9ba2", textAlign: "center" }}>
+                      <strong style={{ display: "block" }}>{tr("Le Racou", "Le Racou")}</strong>
+                      {tr("Non disponible", "Not available")}
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, flex: "1 1 100%", maxWidth: 520 }}>
+                    <div style={{ padding: "9px 12px", border: "1px solid #9fc7d5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Le Racou", "Le Racou")}</strong>
+                      {tr("Mardi", "Tuesday")}
+                    </div>
+                    <div style={{ padding: "9px 12px", border: "1px solid #9fc7d5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Peyrefite", "Peyrefite")}</strong>
+                      {tr("Jeudi et vendredi", "Thursday and Friday")}
+                    </div>
+                  </div>
+                )}
                 <button type="button" onClick={() => document.getElementById("date-selection")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={styles.reserveInline}>{tr("Réserver", "Book")}</button>
               </div>
               <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>{tr("Changer", "Change")}</button>
