@@ -421,7 +421,6 @@ export default function App() {
             </div>
 
         <h3 style={styles.stepTitle}>{tr("2. Choisissez un lieu", "2. Choose a dive site")}</h3>
-        <h3 style={styles.stepTitle}>{tr("3. Choisissez une date", "3. Choose a date")}</h3>
 <p style={{ margin: "8px 0 12px", color: "#477184" }}>
           {tr("Calendrier complet : juin, juillet, août et septembre 2027. Vous pouvez réserver dès maintenant sur les quatre mois.", "Full calendar: June, July, August and September 2027. You can book now for all four months.")}
         </p>
@@ -445,6 +444,7 @@ export default function App() {
           </div>
         </div>
 
+        <h3 style={styles.stepTitle}>{tr("3. Choisissez une date", "3. Choose a date")}</h3>
         {site ? (
         <>
         {loading && <p>Chargement des disponibilités...</p>}
