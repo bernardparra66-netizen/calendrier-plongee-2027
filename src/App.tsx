@@ -431,9 +431,6 @@ export default function App() {
             </div>
 
         <h3 style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
-<p style={{ margin: "8px 0 12px", color: "#477184" }}>
-          {tr("Calendrier complet : juin, juillet, août et septembre 2027. Vous pouvez réserver dès maintenant sur les quatre mois.", "Full calendar: June, July, August and September 2027. You can book now for all four months.")}
-        </p>
         {loading && <p>{tr("Chargement des dates disponibles...", "Loading available dates...")}</p>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
           {months.map((month) => {
