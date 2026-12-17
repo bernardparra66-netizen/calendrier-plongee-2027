@@ -450,7 +450,7 @@ export default function App() {
                   </div>
                 )}
               </div>
-              <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>{tr("Changer", "Change")}</button>
+              <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>{tr("Changer d’activité", "Change activity")}</button>
             </div>
 
         <h3 id="date-selection" style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
