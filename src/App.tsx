@@ -849,7 +849,12 @@ export default function App() {
                 </div>
                 <div>
                   <label style={styles.label}>{tr("Pointure des palmes *", "Fin size *")}</label>
-                  <input style={styles.input} type="number" value={person.finSize} onChange={(e) => updateParticipant(index, "finSize", e.target.value)} />
+                  <select style={styles.input} value={person.finSize} onChange={(e) => updateParticipant(index, "finSize", e.target.value)}>
+                    <option value="">{tr("Choisir une pointure", "Choose a size")}</option>
+                    {Array.from({ length: 17 }, (_, i) => i + 32).map((size) => (
+                      <option key={size} value={String(size)}>{size}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label style={styles.label}>{tr("Âge du mineur *", "Minor's age *")}</label>
