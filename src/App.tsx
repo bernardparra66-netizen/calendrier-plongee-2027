@@ -446,7 +446,7 @@ export default function App() {
 
         <h3 style={styles.stepTitle}>{tr("3. Choisissez une date", "3. Choose a date")}</h3>
         {site ? (
-        <>
+        <div>
         {loading && <p>Chargement des disponibilités...</p>}
         {error && <p style={styles.error}>{error}</p>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
@@ -718,7 +718,7 @@ export default function App() {
             );
           })}
           </div>
-        </>
+        </div>
         ) : (
           <p style={{ margin: "16px 0 12px", color: "#477184" }}>{tr("Choisissez un lieu de plongée pour afficher les dates disponibles.", "Choose a dive site to display available dates.")}</p>
         )}
