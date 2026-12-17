@@ -448,7 +448,7 @@ export default function App() {
                 <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
                 <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration", "Guided dive"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
                 {selectedActivity === "exploration" || selectedActivity === "training" ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, flex: "1 1 100%", maxWidth: 680 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12, flex: "1 1 100%", width: "100%", maxWidth: 900 }}>
                     <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: "1px solid #b8ccd5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
                       <strong style={{ display: "block", color: "#075675" }}>{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</strong>
                       {tr("Jeudi et vendredi", "Thursday and Friday")}
