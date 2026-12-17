@@ -47,7 +47,7 @@ const months = [
   { value: "2027-06", label: "Juin 2027", labelEn: "June 2027" },
   { value: "2027-07", label: "Juillet 2027", labelEn: "July 2027" },
   { value: "2027-08", label: "Août 2027", labelEn: "August 2027" },
-  { value: "2027-09", label: "Sept. 2027", labelEn: "Sep. 2027" },
+  { value: "2027-09", label: "Septembre 2027", labelEn: "September 2027" },
 ];
 
 const emptyParticipant = (): Participant => ({
@@ -91,6 +91,14 @@ function formatDate(date: string, language: "fr" | "en" = "fr") {
     weekday: "long",
     day: "numeric",
     month: "long",
+  });
+}
+
+function formatDateShort(date: string, language: "fr" | "en" = "fr") {
+  return new Date(`${date}T12:00:00`).toLocaleDateString(language === "en" ? "en-GB" : "fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
   });
 }
 
@@ -475,7 +483,7 @@ export default function App() {
                 const weekday = new Date(`${date}T12:00:00`).getDay();
                 const dayBackground = weekday === 2 ? "#f9d6df" : weekday === 4 ? "#d6eaff" : weekday === 5 ? "#d9efd9" : "#ffffff";
                 const dayBorder = weekday === 2 ? "#e8a9ba" : weekday === 4 ? "#a9cfee" : weekday === 5 ? "#a9d5ae" : "#d8e5eb";
-                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
+                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
               })}
             </div>
           ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
