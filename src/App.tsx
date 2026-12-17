@@ -858,6 +858,10 @@ export default function App() {
             )}
           </h3>
 
+          <p style={styles.small}>
+            {tr("Une confirmation par e-mail vous sera envoyée.", "A confirmation email will be sent to you.")}
+          </p>
+
           <button
             style={styles.payButton}
             disabled={sending}
