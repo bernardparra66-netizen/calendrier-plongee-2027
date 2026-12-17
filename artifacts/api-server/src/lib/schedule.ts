@@ -79,7 +79,7 @@ export async function seedSeasonSchedule() {
       await tx.execute(sql`
         INSERT INTO dive_slots (service_date, site, start_time)
         SELECT day::date, 'racou', '14:00:00'::time
-        FROM generate_series(${seasonStart}::date, ${seasonEnd}::date, interval '1 day') AS day
+        FROM generate_series(${seasonStart}::date, ${seasonEnd}::date, interval '1 day') AS dates(day)
         WHERE EXTRACT(ISODOW FROM day) = 2
         ON CONFLICT (service_date, site, start_time) DO NOTHING
       `);
