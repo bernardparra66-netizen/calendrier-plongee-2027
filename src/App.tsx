@@ -423,14 +423,20 @@ export default function App() {
         ) : (
           <>
             <div style={styles.selectedActivity}>
-              <div>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
-                {({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration – matériel inclus", "Guided dive – equipment included"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}
+                <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration – matériel inclus", "Guided dive – equipment included"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
+                <span style={{ color: "#477184" }}>
+                  {selectedActivity === "exploration" || selectedActivity === "training"
+                    ? tr("– Peyrefite : jeudi et vendredi", "– Peyrefite: Thursday and Friday")
+                    : tr("– Le Racou : mardi / Peyrefite : jeudi et vendredi", "– Le Racou: Tuesday / Peyrefite: Thursday and Friday")}
+                </span>
+                <button type="button" onClick={() => document.getElementById("date-selection")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={styles.reserveInline}>{tr("Réserver", "Book")}</button>
               </div>
               <button type="button" onClick={() => chooseActivity("")} style={styles.changeActivity}>{tr("Changer", "Change")}</button>
             </div>
 
-        <h3 style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
+        <h3 id="date-selection" style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
         {loading && <p>{tr("Chargement des dates disponibles...", "Loading available dates...")}</p>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
           {months.map((month) => {
@@ -990,6 +996,15 @@ const styles: Record<string, React.CSSProperties> = {
     padding: "7px 10px",
     background: "white",
     color: "#075675",
+    cursor: "pointer",
+  },
+  reserveInline: {
+    border: 0,
+    borderRadius: 7,
+    padding: "7px 12px",
+    background: "#087da5",
+    color: "white",
+    fontWeight: 700,
     cursor: "pointer",
   },
   stepTitle: { color: "#075675", marginTop: 20 },
