@@ -865,17 +865,17 @@ export default function App() {
                     ))}
                   </select>
                 </div>
+                <div>
+                  <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
+                  <input
+                    style={styles.input}
+                    type="text"
+                    placeholder={tr("Exemple : ete2027", "For example: ete2027")}
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value)}
+                  />
                 </div>
-                  <div>
-                    <label style={styles.label}>{tr("Code promo (tarif camping)", "Promo code (camping rate)")}</label>
-                    <input
-                      style={styles.input}
-                      type="text"
-                      placeholder={tr("Exemple : ete2027", "For example: ete2027")}
-                      value={promoCode}
-                      onChange={(e) => setPromoCode(e.target.value)}
-                    />
-                  </div>
+                </div>
                 {(selectedActivity === "exploration" || selectedActivity === "training") && (
                   <div>
                     <label style={styles.label}>{tr("Votre niveau de plongée *", "Your diving level *")}</label>
