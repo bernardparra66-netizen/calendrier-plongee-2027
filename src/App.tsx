@@ -900,8 +900,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   bookingSummary: {
     display: "grid",
-    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
     alignItems: "center",
+    justifyItems: "center",
     textAlign: "center",
     gap: 10,
     margin: "16px 0 22px",
