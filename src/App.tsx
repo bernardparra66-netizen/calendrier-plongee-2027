@@ -908,7 +908,7 @@ const styles: Record<string, React.CSSProperties> = {
     padding: 12,
     background: "#f3f8fa",
     borderRadius: 10,
-    fontSize: 13,
+    fontSize: 16,
   },
   activityChoice: {
     display: "flex",
