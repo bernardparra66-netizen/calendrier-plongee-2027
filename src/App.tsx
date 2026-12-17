@@ -588,7 +588,7 @@ export default function App() {
                                                 >
                                                   {selectedActivity === "baptism" ? (
                                                     <>
-                                                      <strong>{slot.startTime.slice(0, 5)}</strong>
+                                                      <strong style={{ fontSize: 20 }}>{slot.startTime.slice(0, 5)}</strong>
                                                       <span>{tr("Choisir ce créneau", "Select this time slot")}</span>
                                                     </>
                                                   ) : (
@@ -1032,7 +1032,8 @@ const styles: Record<string, React.CSSProperties> = {
     display: "block",
     textAlign: "center",
     color: "#075675",
-    fontSize: 16,
+    fontSize: 20,
+    fontWeight: 700,
     marginBottom: 8,
   },
   timeCardOptions: {
