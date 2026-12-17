@@ -450,7 +450,7 @@ export default function App() {
                 {selectedActivity === "exploration" || selectedActivity === "training" ? (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, flex: "1 1 100%", maxWidth: 680 }}>
                     <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: "1px solid #b8ccd5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
-                      <strong style={{ display: "block", color: "#075675" }}>{tr("Peyrefite", "Peyrefite")}</strong>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</strong>
                       {tr("Jeudi et vendredi", "Thursday and Friday")}
                     </div>
                     <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: selectedActivity === "exploration" ? "1px solid #e8a9ba" : "1px solid #d8e5eb", borderRadius: 8, background: selectedActivity === "exploration" ? "#f9d6df" : "#f7fafb", color: selectedActivity === "exploration" ? "#477184" : "#8a9ba2", textAlign: "center" }}>
@@ -465,7 +465,7 @@ export default function App() {
                       {tr("Mardi", "Tuesday")}
                     </div>
                     <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: "1px solid #9fc7d5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
-                      <strong style={{ display: "block", color: "#075675" }}>{tr("Peyrefite", "Peyrefite")}</strong>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</strong>
                       {tr("Jeudi et vendredi", "Thursday and Friday")}
                     </div>
                   </div>
