@@ -473,8 +473,8 @@ export default function App() {
               {datesForMonth.map((date) => {
                 const active = selectedDate === date;
                 const weekday = new Date(`${date}T12:00:00`).getDay();
-                const dayBackground = weekday === 2 ? "#fff0f3" : weekday === 4 ? "#edf6ff" : weekday === 5 ? "#eef8ef" : "#ffffff";
-                const dayBorder = weekday === 2 ? "#f2cbd5" : weekday === 4 ? "#c9def3" : weekday === 5 ? "#cce5cf" : "#d8e5eb";
+                const dayBackground = weekday === 2 ? "#f9d6df" : weekday === 4 ? "#d6eaff" : weekday === 5 ? "#d9efd9" : "#ffffff";
+                const dayBorder = weekday === 2 ? "#e8a9ba" : weekday === 4 ? "#a9cfee" : weekday === 5 ? "#a9d5ae" : "#d8e5eb";
                 return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
               })}
             </div>
