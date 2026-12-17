@@ -470,7 +470,7 @@ export default function App() {
         )}
 
         {!loading && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "start" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12, alignItems: "start" }}>
           {groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
             const activityWeekSlots = weekSlots.filter((slot) =>
               slot.options.some((option) => option.enabled && option.activity === selectedActivity)
@@ -586,7 +586,7 @@ export default function App() {
                               {period !== tr("Matin", "Morning") && (
                                 <h4 style={styles.periodTitle}>{period}</h4>
                               )}
-                              <div style={styles.timeGrid}>
+                              <div style={{ ...styles.timeGrid, gridTemplateColumns: `repeat(${periodSlots.length}, minmax(90px, 1fr))`, overflowX: "auto" }}>
                                 {periodSlots.map((slot) => (
                                   <div key={slot.id} style={selectedActivity === "baptism" ? { minWidth: 0 } : styles.timeCard}>
                                     {selectedActivity !== "baptism" && (
