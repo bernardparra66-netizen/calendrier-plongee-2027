@@ -1002,6 +1002,8 @@ const styles: Record<string, React.CSSProperties> = {
   dayTitle: {
     textTransform: "capitalize",
     color: "#075675",
+    fontWeight: 700,
+    textAlign: "center",
     borderBottom: "1px solid #d8e5eb",
     paddingBottom: 8,
   },
