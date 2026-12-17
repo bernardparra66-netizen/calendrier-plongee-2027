@@ -171,7 +171,7 @@ export default function App() {
       setSelectedOption(null);
 
       try {
-        const sitesToLoad = selectedActivity === "exploration" || selectedActivity === "training" ? ["peyrefite"] : ["racou", "peyrefite"];
+        const sitesToLoad = selectedActivity === "training" ? ["peyrefite"] : ["racou", "peyrefite"];
         const results = await Promise.all(
           sitesToLoad.flatMap((siteName) => months.map(async (item) => {
             const response = await fetch(
@@ -253,7 +253,7 @@ export default function App() {
 
   function chooseActivity(activity: string) {
     setSelectedActivity(activity);
-    setSite(activity === "exploration" || activity === "training" ? "peyrefite" : "");
+    setSite(activity === "training" ? "peyrefite" : "");
     setSelectedDate("");
     setSlots([]);
     setSelectedSlot(null);
@@ -437,9 +437,9 @@ export default function App() {
                       <strong style={{ display: "block", color: "#075675" }}>{tr("Peyrefite", "Peyrefite")}</strong>
                       {tr("Jeudi et vendredi", "Thursday and Friday")}
                     </div>
-                    <div style={{ padding: "9px 12px", border: "1px solid #d8e5eb", borderRadius: 8, background: "#f7fafb", color: "#8a9ba2", textAlign: "center" }}>
-                      <strong style={{ display: "block" }}>{tr("Le Racou", "Le Racou")}</strong>
-                      {tr("Non disponible", "Not available")}
+                    <div style={{ padding: "9px 12px", border: selectedActivity === "exploration" ? "1px solid #e8a9ba" : "1px solid #d8e5eb", borderRadius: 8, background: selectedActivity === "exploration" ? "#f9d6df" : "#f7fafb", color: selectedActivity === "exploration" ? "#477184" : "#8a9ba2", textAlign: "center" }}>
+                      <strong style={{ display: "block", color: selectedActivity === "exploration" ? "#075675" : "inherit" }}>{tr("Le Racou", "Le Racou")}</strong>
+                      {selectedActivity === "exploration" ? tr("Mardi", "Tuesday") : tr("Non disponible", "Not available")}
                     </div>
                   </div>
                 ) : (
@@ -463,7 +463,7 @@ export default function App() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
           {months.map((month) => {
             const active = selectedMonth === month.value;
-            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{isEn ? month.labelEn : month.label}</button>;
+            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{isEn ? month.labelEn : month.label}</button>;
           })}
         </div>
         {selectedMonth && <>
@@ -475,7 +475,7 @@ export default function App() {
                 const weekday = new Date(`${date}T12:00:00`).getDay();
                 const dayBackground = weekday === 2 ? "#f9d6df" : weekday === 4 ? "#d6eaff" : weekday === 5 ? "#d9efd9" : "#ffffff";
                 const dayBorder = weekday === 2 ? "#e8a9ba" : weekday === 4 ? "#a9cfee" : weekday === 5 ? "#a9d5ae" : "#d8e5eb";
-                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "exploration" || selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
+                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDate(date, language)}</button>;
               })}
             </div>
           ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
