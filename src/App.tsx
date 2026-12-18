@@ -457,7 +457,7 @@ export default function App() {
                       <strong style={{ display: "block", color: selectedActivity === "exploration" ? "#075675" : "inherit" }}>{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</strong>
                       {selectedActivity === "exploration" ? tr("Mardi", "Tuesday") : tr("Non disponible", "Not available")}
                     </div>
-                    <button type="button" onClick={() => chooseActivity("")} style={{ ...styles.changeActivity, minHeight: 76, alignSelf: "stretch", padding: "5px 4px", fontSize: 13, lineHeight: 1.2 }}>{tr("Changer d’activité", "Change activity")}</button>
+                    <button type="button" onClick={() => chooseActivity("")} style={{ ...styles.changeActivity, minHeight: 76, alignSelf: "stretch", padding: "5px 4px", fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}><span>{tr("Changer", "Change")}<br />{tr("d’activité", "activity")}</span></button>
                   </div>
                 ) : (
                   <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) 150px", gap: 10, flex: "1 1 100%", width: "100%", maxWidth: 1100 }}>
