@@ -469,7 +469,7 @@ export default function App() {
                       <strong style={{ display: "block", color: "#075675" }}>{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</strong>
                       {tr("Jeudi et vendredi", "Thursday and Friday")}
                     </div>
-                    <button type="button" onClick={() => chooseActivity("")} style={{ ...styles.changeActivity, minHeight: 76, alignSelf: "stretch", padding: "5px 4px", fontSize: 13, lineHeight: 1.2 }}>{tr("Changer d’activité", "Change activity")}</button>
+                    <button type="button" onClick={() => chooseActivity("")} style={{ ...styles.changeActivity, minHeight: 76, alignSelf: "stretch", padding: "5px 4px", fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}><span>{tr("Changer", "Change")}<br />{tr("d’activité", "activity")}</span></button>
                   </div>
                 )}
               </div>
