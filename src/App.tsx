@@ -350,7 +350,7 @@ export default function App() {
           participants: participants.map((person) => ({
             ...person,
             divingLevel:
-              selectedActivity === "exploration" || selectedActivity === "training"
+              selectedActivity === "exploration" || isTrainingSelection
                 ? person.divingLevel === "Autre niveau"
                   ? person.otherDivingLevel.trim()
                   : person.divingLevel
@@ -511,7 +511,7 @@ export default function App() {
                 const dayColors = getDayColors(date);
                 const dayBackground = dayColors.background;
                 const dayBorder = dayColors.border;
-                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(slots.some((slot) => slot.date === date && slot.site === site && slot.options.some((option) => option.enabled && option.activity === selectedActivity)) ? site : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
+                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(slots.some((slot) => slot.date === date && slot.site === site && slot.options.some((option) => option.enabled && optionMatchesActivity(option))) ? site : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && optionMatchesActivity(option)))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
               })}
             </div>
           ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
@@ -523,7 +523,7 @@ export default function App() {
 
 
         {!loading && selectedActivity && !visibleSlots.some((slot) =>
-          slot.options.some((option) => option.enabled && option.activity === selectedActivity)
+          slot.options.some((option) => option.enabled && optionMatchesActivity(option))
         ) && (
           <p>{tr("Aucune date ne propose cette activité pour la saison et le lieu sélectionnés.", "No dates are available for this activity in the selected month and location.")}</p>
         )}
@@ -532,7 +532,7 @@ export default function App() {
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12, alignItems: "start" }}>
           {groupedWeeks.map(([weekKey, weekSlots], weekIndex) => {
             const activityWeekSlots = weekSlots.filter((slot) =>
-              slot.options.some((option) => option.enabled && option.activity === selectedActivity)
+              slot.options.some((option) => option.enabled && optionMatchesActivity(option))
             );
             if (!activityWeekSlots.length) return null;
             const isExpanded = expandedWeeks.includes(weekKey);
@@ -555,7 +555,7 @@ export default function App() {
 
                         {([tr("Matin", "Morning"), tr("Après-midi", "Afternoon")] as const).map((period) => {
                           const periodSlots = daySlots
-                            .filter((slot) => slot.options.some((option) => option.enabled && option.activity === selectedActivity))
+                            .filter((slot) => slot.options.some((option) => option.enabled && optionMatchesActivity(option)))
                             .filter((slot) => selectedActivity !== "baptism" || slot.startTime.slice(0, 5) !== "12:00")
                             .filter((slot) =>
                               period === tr("Matin", "Morning")
@@ -590,7 +590,7 @@ export default function App() {
                                         const visibleOptions = slot.options.filter(
                                           (option) =>
                                             option.enabled &&
-                                            option.activity === selectedActivity &&
+                                            optionMatchesActivity(option) &&
                                             !(isGroupedTraining && option.activity === "training")
                                         );
                                         const groupCanBook =
@@ -840,7 +840,7 @@ export default function App() {
                   />
                 </div>
                 </div>
-                {(selectedActivity === "exploration" || selectedActivity === "training") && (
+                {(selectedActivity === "exploration" || isTrainingSelection) && (
                   <div>
                     <label style={styles.label}>{tr("Votre niveau de plongée *", "Your diving level *")}</label>
                     <select style={styles.input} value={person.divingLevel} onChange={(e) => {
