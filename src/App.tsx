@@ -157,11 +157,13 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
-  const isTrainingSelection = selectedActivity === "training" || selectedActivity === "discovery";
+  const isTrainingSelection = selectedActivity === "training" || selectedActivity === "discovery" || selectedActivity === "exploration-training";
   const optionMatchesActivity = (option: BookingOption) =>
     selectedActivity === "discovery"
       ? option.activity === "training" && option.trainingProgram === "decouverte"
-      : option.activity === selectedActivity;
+      : selectedActivity === "exploration-training"
+        ? option.activity === "exploration" || option.activity === "training"
+        : option.activity === selectedActivity;
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
   const [expandedBaptismWeeks, setExpandedBaptismWeeks] = useState<string[]>([]);
@@ -432,8 +434,7 @@ export default function App() {
             {[
               { id: "baptism", label: tr("Baptême de plongée", "Scuba diving baptism"), detail: tr("Dès 8 ans", "From age 8"), price: tr("À partir de 99 €", "From €99") },
               { id: "snorkeling", label: tr("Randonnée palmée", "Snorkelling trip"), detail: tr("Dès 7 ans", "From age 7"), price: tr("À partir de 49 €", "From €49") },
-              { id: "exploration", label: tr("Exploration", "Guided dive"), detail: "Peyrefite", price: tr("À partir de 69 €", "From €69") },
-              { id: "training", label: tr("Formation", "Training"), detail: tr("Racou et Peyrefite", "Racou and Peyrefite"), price: tr("À partir de 79 €", "From €79") },
+              { id: "exploration-training", label: tr("Exploration et formation", "Guided dives and training"), detail: tr("Peyrefite et Racou", "Peyrefite and Racou"), price: tr("À partir de 69 €", "From €69") },
               { id: "discovery", label: tr("Stage Découverte", "Discovery course"), detail: tr("Racou et Peyrefite", "Racou and Peyrefite"), price: "129 €" },
             ].map((activity) => (
               <button
@@ -583,7 +584,7 @@ export default function App() {
                                     <div style={styles.timeCardOptions}>
                                       {(() => {
                                         const isGroupedTraining =
-                                          selectedActivity === "training" &&
+                                          (selectedActivity === "training" || selectedActivity === "exploration-training") &&
                                           ["11:00", "12:00"].includes(slot.startTime.slice(0, 5));
                                         const trainingOptions = slot.options.filter(
                                           (option) => option.enabled && option.activity === "training" && (selectedActivity !== "discovery" || option.trainingProgram === "decouverte")
@@ -938,7 +939,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   activityGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
     gap: 8,
     marginTop: 18,
   },
