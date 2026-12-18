@@ -157,6 +157,11 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
+  const isTrainingSelection = selectedActivity === "training" || selectedActivity === "discovery";
+  const optionMatchesActivity = (option: BookingOption) =>
+    selectedActivity === "discovery"
+      ? option.activity === "training" && option.trainingProgram === "decouverte"
+      : optionMatchesActivity(option);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
   const [expandedBaptismWeeks, setExpandedBaptismWeeks] = useState<string[]>([]);
@@ -230,11 +235,11 @@ export default function App() {
   }, [selectedActivity]);
 
   const datesForMonth = useMemo(() => Array.from(new Set(
-    slots.filter((slot) => slot.date.startsWith(selectedMonth) && slot.options.some((option) => option.enabled && option.activity === selectedActivity)).map((slot) => slot.date)
+    slots.filter((slot) => slot.date.startsWith(selectedMonth) && slot.options.some((option) => option.enabled && optionMatchesActivity(option))).map((slot) => slot.date)
   )).sort(), [slots, selectedMonth, selectedActivity]);
 
   const sitesForDate = useMemo(() => Array.from(new Set(
-    slots.filter((slot) => slot.date === selectedDate && slot.options.some((option) => option.enabled && option.activity === selectedActivity)).map((slot) => slot.site)
+    slots.filter((slot) => slot.date === selectedDate && slot.options.some((option) => option.enabled && optionMatchesActivity(option))).map((slot) => slot.site)
   )), [slots, selectedDate, selectedActivity]);
 
   const visibleSlots = useMemo(
@@ -322,7 +327,7 @@ export default function App() {
         !person.clothingSize.trim() ||
         !person.finSize.trim() ||
         person.age === null || person.age < 7 || person.age > 17 ||
-        ((selectedActivity === "exploration" || selectedActivity === "training") &&
+        ((selectedActivity === "exploration" || isTrainingSelection) &&
           (!person.divingLevel ||
             (person.divingLevel === "Autre niveau" && !person.otherDivingLevel.trim())))
       ) {
@@ -429,6 +434,7 @@ export default function App() {
               { id: "snorkeling", label: tr("Randonnée palmée", "Snorkelling trip"), detail: tr("Dès 7 ans · À partir de 49 €", "From age 7 · From €49") },
               { id: "exploration", label: tr("Exploration", "Guided dive"), detail: tr("À partir de 69 € · Peyrefite", "From €69 · Peyrefite") },
               { id: "training", label: tr("Formation", "Training"), detail: tr("À partir de 79 € · Racou et Peyrefite", "From €79 · Racou and Peyrefite") },
+              { id: "discovery", label: tr("Stage Découverte", "Discovery course"), detail: tr("129 € · Racou et Peyrefite", "€129 · Racou and Peyrefite") },
             ].map((activity) => (
               <button
                 key={activity.id}
@@ -447,8 +453,8 @@ export default function App() {
             <div style={styles.selectedActivity}>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
-                <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration", "Guided dive"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
-                {selectedActivity === "training" ? (
+                <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration", "Guided dive"), training: tr("Formation", "Training"), discovery: tr("Stage Découverte", "Discovery course") } as Record<string, string>)[selectedActivity]}</span>
+                {isTrainingSelection ? (
                   <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) 150px", gap: 10, flex: "1 1 100%", width: "100%", maxWidth: 1100 }}>
                     <button type="button" onClick={() => { setSite("racou"); setSelectedSlot(null); setSelectedOption(null); }} aria-pressed={site === "racou"} style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: site === "racou" ? "2px solid #e8a9ba" : "1px solid #d8e5eb", borderRadius: 8, background: site === "racou" ? "#f9d6df" : "white", color: "#477184", textAlign: "center", cursor: "pointer" }}>
                       <strong style={{ display: "block", color: "#075675" }}>{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</strong>
@@ -579,7 +585,7 @@ export default function App() {
                                           selectedActivity === "training" &&
                                           ["11:00", "12:00"].includes(slot.startTime.slice(0, 5));
                                         const trainingOptions = slot.options.filter(
-                                          (option) => option.enabled && option.activity === "training"
+                                          (option) => option.enabled && option.activity === "training" && (selectedActivity !== "discovery" || option.trainingProgram === "decouverte")
                                         );
                                         const visibleOptions = slot.options.filter(
                                           (option) =>
