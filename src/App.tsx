@@ -161,7 +161,7 @@ export default function App() {
   const optionMatchesActivity = (option: BookingOption) =>
     selectedActivity === "discovery"
       ? option.activity === "training" && option.trainingProgram === "decouverte"
-      : optionMatchesActivity(option);
+      : option.activity === selectedActivity;
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
   const [expandedBaptismWeeks, setExpandedBaptismWeeks] = useState<string[]>([]);
