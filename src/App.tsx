@@ -187,7 +187,7 @@ export default function App() {
       setSelectedOption(null);
 
       try {
-        const sitesToLoad = selectedActivity === "training" ? ["peyrefite"] : ["racou", "peyrefite"];
+        const sitesToLoad = ["racou", "peyrefite"];
         const results = await Promise.all(
           sitesToLoad.flatMap((siteName) => months.map(async (item) => {
             const response = await fetch(
@@ -269,7 +269,7 @@ export default function App() {
 
   function chooseActivity(activity: string) {
     setSelectedActivity(activity);
-    setSite(activity === "training" ? "peyrefite" : "");
+    setSite("");
     setSelectedDate("");
     setSlots([]);
     setSelectedSlot(null);
@@ -428,7 +428,7 @@ export default function App() {
               { id: "baptism", label: tr("Baptême de plongée", "Scuba diving baptism"), detail: tr("Dès 8 ans · À partir de 99 €", "From age 8 · From €99") },
               { id: "snorkeling", label: tr("Randonnée palmée", "Snorkelling trip"), detail: tr("Dès 7 ans · À partir de 49 €", "From age 7 · From €49") },
               { id: "exploration", label: tr("Exploration", "Guided dive"), detail: tr("À partir de 69 € · Peyrefite", "From €69 · Peyrefite") },
-              { id: "training", label: tr("Formation", "Training"), detail: tr("À partir de 79 € · Peyrefite", "From €79 · Peyrefite") },
+              { id: "training", label: tr("Formation", "Training"), detail: tr("À partir de 79 € · Racou et Peyrefite", "From €79 · Racou and Peyrefite") },
             ].map((activity) => (
               <button
                 key={activity.id}
@@ -448,15 +448,27 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <strong>{tr("Activité choisie :", "Selected activity:")}</strong>{" "}
                 <span>{({ baptism: tr("Baptême de plongée", "Scuba diving baptism"), snorkeling: tr("Randonnée palmée", "Snorkelling trip"), exploration: tr("Exploration", "Guided dive"), training: tr("Formation", "Training") } as Record<string, string>)[selectedActivity]}</span>
-                {selectedActivity === "exploration" || selectedActivity === "training" ? (
+                {selectedActivity === "training" ? (
+                  <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) 150px", gap: 10, flex: "1 1 100%", width: "100%", maxWidth: 1100 }}>
+                    <button type="button" onClick={() => { setSite("racou"); setSelectedSlot(null); setSelectedOption(null); }} aria-pressed={site === "racou"} style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: site === "racou" ? "2px solid #e8a9ba" : "1px solid #d8e5eb", borderRadius: 8, background: site === "racou" ? "#f9d6df" : "white", color: "#477184", textAlign: "center", cursor: "pointer" }}>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</strong>
+                      {tr("Mardi à 14 h 00", "Tuesday at 2:00 pm")}
+                    </button>
+                    <button type="button" onClick={() => { setSite("peyrefite"); setSelectedSlot(null); setSelectedOption(null); }} aria-pressed={site === "peyrefite"} style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: site === "peyrefite" ? "2px solid #9fc7d5" : "1px solid #d8e5eb", borderRadius: 8, background: site === "peyrefite" ? "#dff4fa" : "white", color: "#477184", textAlign: "center", cursor: "pointer" }}>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</strong>
+                      {tr("Mardi à 14 h · Jeudi et vendredi à 11 h / 12 h", "Tuesday at 2 pm · Thursday and Friday at 11 am / 12 pm")}
+                    </button>
+                    <button type="button" onClick={() => chooseActivity("")} style={{ ...styles.changeActivity, minHeight: 76, alignSelf: "stretch", padding: "5px 4px", fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}><span>{tr("Changer", "Change")}<br />{tr("d’activité", "activity")}</span></button>
+                  </div>
+                ) : selectedActivity === "exploration" ? (
                   <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) 150px", gap: 10, flex: "1 1 100%", width: "100%", maxWidth: 1100 }}>
                     <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: "1px solid #b8ccd5", borderRadius: 8, background: "white", color: "#477184", textAlign: "center" }}>
                       <strong style={{ display: "block", color: "#075675" }}>{tr("Plage de Peyrefite – Cerbère", "Peyrefite Beach – Cerbère")}</strong>
                       {tr("Jeudi et vendredi", "Thursday and Friday")}
                     </div>
-                    <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: selectedActivity === "exploration" ? "1px solid #e8a9ba" : "1px solid #d8e5eb", borderRadius: 8, background: selectedActivity === "exploration" ? "#f9d6df" : "#f7fafb", color: selectedActivity === "exploration" ? "#477184" : "#8a9ba2", textAlign: "center" }}>
-                      <strong style={{ display: "block", color: selectedActivity === "exploration" ? "#075675" : "inherit" }}>{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</strong>
-                      {selectedActivity === "exploration" ? tr("Mardi", "Tuesday") : tr("Non disponible", "Not available")}
+                    <div style={{ padding: "13px 16px", minHeight: 76, display: "flex", flexDirection: "column", justifyContent: "center", border: "1px solid #e8a9ba", borderRadius: 8, background: "#f9d6df", color: "#477184", textAlign: "center" }}>
+                      <strong style={{ display: "block", color: "#075675" }}>{tr("Plage du Racou – Argelès-sur-Mer", "Le Racou Beach – Argelès-sur-Mer")}</strong>
+                      {tr("Mardi", "Tuesday")}
                     </div>
                     <button type="button" onClick={() => chooseActivity("")} style={{ ...styles.changeActivity, minHeight: 76, alignSelf: "stretch", padding: "5px 4px", fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}><span>{tr("Changer", "Change")}<br />{tr("d’activité", "activity")}</span></button>
                   </div>
@@ -481,7 +493,7 @@ export default function App() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
           {months.map((month) => {
             const active = selectedMonth === month.value;
-            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(selectedActivity === "training" ? "peyrefite" : ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{isEn ? month.labelEn : month.label}</button>;
+            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{isEn ? month.labelEn : month.label}</button>;
           })}
         </div>
         {selectedMonth && <>
@@ -493,7 +505,7 @@ export default function App() {
                 const dayColors = getDayColors(date);
                 const dayBackground = dayColors.background;
                 const dayBorder = dayColors.border;
-                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(selectedActivity === "training" ? "peyrefite" : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
+                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && option.activity === selectedActivity))?.site ?? ""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
               })}
             </div>
           ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
