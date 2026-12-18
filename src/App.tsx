@@ -800,7 +800,7 @@ export default function App() {
                   <label style={styles.label}>{tr("Taille de combinaison *", "Wetsuit size *")}</label>
                   <select style={styles.input} value={person.clothingSize} onChange={(e) => updateParticipant(index, "clothingSize", e.target.value)}>
                     <option value="">{tr("Choisir une taille", "Choose a size")}</option>
-                    {["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((size) => (
+                    {["8 ans", "10 ans", "12 ans", "14 ans", "XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"].map((size) => (
                       <option key={size} value={size}>{size}</option>
                     ))}
                   </select>
