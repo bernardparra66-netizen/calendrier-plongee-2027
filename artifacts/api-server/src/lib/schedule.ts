@@ -83,7 +83,8 @@ export async function seedSeasonSchedule() {
         WHERE activity = 'exploration'
           AND slot_id IN (
             SELECT id FROM dive_slots
-            WHERE site <> 'peyrefite' OR start_time <> '09:00:00'
+            WHERE service_date BETWEEN ${seasonStart}::date AND ${seasonEnd}::date
+              AND (site <> 'peyrefite' OR start_time <> '09:00:00')
           )
       `);
       await tx.execute(sql`
@@ -92,7 +93,8 @@ export async function seedSeasonSchedule() {
         WHERE activity = 'training'
           AND slot_id IN (
             SELECT id FROM dive_slots
-            WHERE EXTRACT(ISODOW FROM service_date) = 2
+            WHERE service_date BETWEEN ${seasonStart}::date AND ${seasonEnd}::date
+              AND EXTRACT(ISODOW FROM service_date) = 2
               AND start_time = '14:00:00'
           )
       `);
@@ -151,7 +153,10 @@ export async function seedSeasonSchedule() {
           durationMinutes: 60,
           minimumAge: 7,
         });
-      } else if (!(slot.site === "peyrefite" && startTime === "09:00")) {
+      } else if (
+        ["09:30", "10:00", "10:30", "11:00", "11:30", "12:00"].includes(startTime) ||
+        (isRacou && startTime === "09:00")
+      ) {
         options.push({
           slotId: slot.id,
           optionKey: "baptism",
