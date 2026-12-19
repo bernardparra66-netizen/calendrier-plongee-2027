@@ -64,14 +64,15 @@ export async function seedSeasonSchedule() {
             eq(diveSlotOptions.trainingProgram, "pe12"),
           ),
         );
-      // Peyrefite's 09:00 slot is reserved for exploration, not baptism.
+      // Baptism slots run from 09:30 to 12:00 only; 09:00 is reserved for Peyrefite exploration.
+      // Disable legacy baptism options outside that window without deleting bookings or slots.
       await tx.execute(sql`
         UPDATE dive_slot_options
         SET enabled = false
         WHERE activity = 'baptism'
           AND slot_id IN (
             SELECT id FROM dive_slots
-            WHERE site = 'peyrefite' AND start_time = '09:00:00'
+            WHERE start_time < '09:30:00' OR start_time > '12:00:00'
           )
       `);
 
@@ -154,8 +155,7 @@ export async function seedSeasonSchedule() {
           minimumAge: 7,
         });
       } else if (
-        ["09:30", "10:00", "10:30", "11:00", "11:30", "12:00"].includes(startTime) ||
-        (isRacou && startTime === "09:00")
+        ["09:30", "10:00", "10:30", "11:00", "11:30", "12:00"].includes(startTime)
       ) {
         options.push({
           slotId: slot.id,
