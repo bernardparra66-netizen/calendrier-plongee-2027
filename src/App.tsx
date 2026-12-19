@@ -45,6 +45,7 @@ type BookingSlot = {
 };
 
 const months = [
+  { value: "2027-05", label: "Mai 2027", labelEn: "May 2027" },
   { value: "2027-06", label: "Juin 2027", labelEn: "June 2027" },
   { value: "2027-07", label: "Juillet 2027", labelEn: "July 2027" },
   { value: "2027-08", label: "Août 2027", labelEn: "August 2027" },
@@ -107,8 +108,7 @@ function formatDateShort(date: string, language: "fr" | "en" = "fr") {
 function getDayColors(date: string) {
   const weekday = new Date(`${date}T12:00:00`).getDay();
   if (weekday === 2) return { background: "#fff0f3", border: "#e9b5c3" };
-  if (weekday === 4) return { background: "#dceeff", border: "#a9cbea" };
-  if (weekday === 5) return { background: "#eee2ff", border: "#cbb0ed" };
+  if (weekday === 4 || weekday === 5) return { background: "#dceeff", border: "#a9cbea" };
   return { background: "#ffffff", border: "#d8e5eb" };
 }
 
