@@ -157,7 +157,6 @@ export default function App() {
   const tr = (fr: string, en: string) => isEn ? en : fr;
   const [site, setSite] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const isTrainingSelection = selectedActivity === "training" || selectedActivity === "discovery" || selectedActivity === "exploration-training";
   const optionMatchesActivity = (option: BookingOption) =>
@@ -215,7 +214,7 @@ export default function App() {
         if (!cancelled) {
           setSlots(allSlots);
           if (!allSlots.length) {
-            setError("Aucun créneau trouvé pour la saison de juin à septembre 2027.");
+            setError("Aucun créneau trouvé pour la période de mai à septembre 2027.");
           }
         }
       } catch (err) {
@@ -238,9 +237,18 @@ export default function App() {
     };
   }, [selectedActivity]);
 
-  const datesForMonth = useMemo(() => Array.from(new Set(
-    slots.filter((slot) => slot.date.startsWith(selectedMonth) && slot.options.some((option) => option.enabled && optionMatchesActivity(option))).map((slot) => slot.date)
-  )).sort(), [slots, selectedMonth, selectedActivity]);
+  const datesForMonth = useMemo(() => {
+    const today = new Date();
+    const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+    return Array.from(new Set(
+      slots.filter((slot) => {
+        const weekday = new Date(slot.date + "T12:00:00").getDay();
+        return slot.date >= "2027-05-04" && slot.date <= "2027-09-30" && slot.date >= todayKey &&
+          (weekday === 2 || weekday === 4 || weekday === 5) &&
+          slot.options.some((option) => option.enabled && optionMatchesActivity(option));
+      }).map((slot) => slot.date)
+    )).sort();
+  }, [slots, selectedActivity]);
 
   const sitesForDate = useMemo(() => Array.from(new Set(
     slots.filter((slot) => slot.date === selectedDate && slot.options.some((option) => option.enabled && optionMatchesActivity(option))).map((slot) => slot.site)
@@ -500,29 +508,20 @@ export default function App() {
             </div>
 
         <h3 id="date-selection" style={styles.stepTitle}>{tr("2. Choisissez une date", "2. Choose a date")}</h3>
-        {loading && <p>{tr("Chargement des dates disponibles...", "Loading available dates...")}</p>}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
-          {months.map((month) => {
-            const active = selectedMonth === month.value;
-            return <button key={month.value} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(month.value); setSelectedDate(""); setSite(""); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "10px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid #b8ccd5", background: active ? "#dff4fa" : "white", color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer" }}>{isEn ? month.labelEn : month.label}</button>;
-          })}
-        </div>
-        {selectedMonth && <>
-          <p style={{ ...styles.label, marginTop: 14, textAlign: "center" }}>{tr("Sélectionnez une date :", "Select a date:")}</p>
-          {datesForMonth.length > 0 ? (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", justifyItems: "center", gap: 8, marginTop: 8 }}>
-              {datesForMonth.map((date) => {
-                const active = selectedDate === date;
-                const dayColors = getDayColors(date);
-                const dayBackground = dayColors.background;
-                const dayBorder = dayColors.border;
-                return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(slots.some((slot) => slot.date === date && slot.site === site && slot.options.some((option) => option.enabled && optionMatchesActivity(option))) ? site : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && optionMatchesActivity(option)))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 10px", borderRadius: 8, border: active ? "2px solid #087da5" : `1px solid ${dayBorder}`, background: dayBackground, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
-              })}
-            </div>
-          ) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité ce mois-ci.", "No dates available for this activity this month.")}</p>}
-        </>}
-
-        {selectedDate && site && <>
+{loading && <p>{tr("Chargement des dates disponibles...", "Loading available dates...")}</p>}
+<p style={{ ...styles.label, marginTop: 14, textAlign: "center" }}>{tr("Sélectionnez une date :", "Select a date:")}</p>
+{datesForMonth.length > 0 ? (
+  <div style={{ maxHeight: 360, overflowY: "auto", overscrollBehavior: "contain", padding: "4px 8px 8px 0", marginTop: 8 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
+      {datesForMonth.map((date) => {
+        const active = selectedDate === date;
+        const dayColors = getDayColors(date);
+        return <button key={date} type="button" aria-pressed={active} onClick={() => { setSelectedDate(date); setSite(slots.some((slot) => slot.date === date && slot.site === site && slot.options.some((option) => option.enabled && optionMatchesActivity(option))) ? site : (slots.find((slot) => slot.date === date && slot.options.some((option) => option.enabled && optionMatchesActivity(option)))?.site ?? "")); setSelectedSlot(null); setSelectedOption(null); }} style={{ padding: "11px 8px", borderRadius: 8, border: active ? "2px solid #087da5" : "1px solid " + dayColors.border, background: dayColors.background, color: "#16475c", fontWeight: active ? 700 : 500, cursor: "pointer", textAlign: "center", width: "100%", textTransform: "capitalize" }}>{formatDateShort(date, language)}</button>;
+      })}
+    </div>
+  </div>
+) : !loading && <p style={{ color: "#477184" }}>{tr("Aucune date disponible pour cette activité sur la période du 4 mai au 30 septembre 2027.", "No dates available for this activity between May 4 and September 30, 2027.")}</p>}
+{selectedDate && site && <>
         <h3 style={styles.stepTitle}>{tr("4. Choisissez un horaire", "4. Choose a time")}</h3>
 
 
