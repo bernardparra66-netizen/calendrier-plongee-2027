@@ -57,7 +57,7 @@ export async function seedSeasonSchedule() {
         );
       await tx
         .update(diveSlotOptions)
-        .set({ capacity: 2 })
+        .set({ capacity: 4 })
         .where(
           and(
             eq(diveSlotOptions.activity, "training"),
