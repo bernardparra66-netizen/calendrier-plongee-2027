@@ -812,19 +812,19 @@ export default function App() {
                     <select style={styles.input} value={person.camping} onChange={(e) => updateParticipant(index, "camping", e.target.value)}>
                       
                       {[
-                        "Camping Le Dauphin",
-                        "Camping Le Littoral",
-                        "Camping Le Pearl",
+                        "Le Dauphin",
+                        "Le Littoral",
+                        "Le Pearl",
                         "La Chapelle",
                         "Les Galets",
                         "Le Soleil",
-                        "Camping Le Front de Mer",
-                        "Camping Les Marsouins",
-                        "Camping Club Goélia",
-                        "Camping L'Étoile d'Or",
-                        "Camping Le Catalan",
-                        "Camping Saint André",
-                        "Camping Le Lagon",
+                        "Le Front de Mer",
+                        "Les Marsouins",
+                        "Club Goélia",
+                        "L'Étoile d'Or",
+                        "Le Catalan",
+                        "Saint André",
+                        "Le Lagon",
                       ].map((camping) => <option key={camping} value={camping}>{camping}</option>)}
                     </select>
                   </div>
