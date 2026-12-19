@@ -810,7 +810,7 @@ export default function App() {
                   <div>
                     <label style={styles.label}>{tr("Campings", "Campsites")}</label>
                     <select style={styles.input} value={person.camping} onChange={(e) => updateParticipant(index, "camping", e.target.value)}>
-                      <option value="">{tr("Choisir un camping", "Choose a campsite")}</option>
+                      
                       {[
                         "Camping Le Dauphin",
                         "Camping Le Littoral",
