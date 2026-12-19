@@ -2,7 +2,7 @@ import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { db, diveSlotOptions, diveSlots } from "@workspace/db";
 import { logger } from "./logger";
 
-const seasonStart = "2027-06-01";
+const seasonStart = "2027-05-04";
 const seasonEnd = "2027-09-30";
 
 const trainingPrograms = [
@@ -113,8 +113,7 @@ export async function seedSeasonSchedule() {
           AND s.site IN ('racou', 'peyrefite')
         ON CONFLICT (slot_id, option_key) DO NOTHING
       `);
-      logger.info("2027 diving schedule already initialized; Tuesday 14:00 training enabled at Racou and Peyrefite");
-      return;
+      logger.info("Existing 2027 schedule found; completing missing dates and activity options.");
     }
 
     const definitions: Array<{
