@@ -112,7 +112,8 @@ export const CreateBookingCheckoutBody = zod.object({
   "email": zod.string().email().max(createBookingCheckoutBodyParticipantsItemEmailMax),
   "clothingSize": zod.string().min(1).max(createBookingCheckoutBodyParticipantsItemClothingSizeMax),
   "finSize": zod.string().min(1).max(createBookingCheckoutBodyParticipantsItemFinSizeMax),
-  "age": zod.number().int().min(1).max(createBookingCheckoutBodyParticipantsItemAgeMax).nullish()
+  "age": zod.number().int().min(1).max(createBookingCheckoutBodyParticipantsItemAgeMax).nullish(),
+  "camping": zod.string().max(100).nullish()
 })).min(1).max(createBookingCheckoutBodyParticipantsMax)
 })
 
@@ -263,7 +264,8 @@ export const GetAdminBookingsResponseItem = zod.object({
   "email": zod.string().email().max(getAdminBookingsResponseParticipantsItemOneEmailMax),
   "clothingSize": zod.string().min(1).max(getAdminBookingsResponseParticipantsItemOneClothingSizeMax),
   "finSize": zod.string().min(1).max(getAdminBookingsResponseParticipantsItemOneFinSizeMax),
-  "age": zod.number().int().min(1).max(getAdminBookingsResponseParticipantsItemOneAgeMax).nullish()
+  "age": zod.number().int().min(1).max(getAdminBookingsResponseParticipantsItemOneAgeMax).nullish(),
+  "camping": zod.string().max(100).nullish()
 }).and(zod.object({
   "id": zod.string().uuid().optional()
 }))),
@@ -320,7 +322,8 @@ export const UpdateAdminBookingResponse = zod.object({
   "email": zod.string().email().max(updateAdminBookingResponseParticipantsItemOneEmailMax),
   "clothingSize": zod.string().min(1).max(updateAdminBookingResponseParticipantsItemOneClothingSizeMax),
   "finSize": zod.string().min(1).max(updateAdminBookingResponseParticipantsItemOneFinSizeMax),
-  "age": zod.number().int().min(1).max(updateAdminBookingResponseParticipantsItemOneAgeMax).nullish()
+  "age": zod.number().int().min(1).max(updateAdminBookingResponseParticipantsItemOneAgeMax).nullish(),
+  "camping": zod.string().max(100).nullish()
 }).and(zod.object({
   "id": zod.string().uuid().optional()
 }))),
