@@ -511,7 +511,7 @@ export default function App() {
 {loading && <p>{tr("Chargement des dates disponibles...", "Loading available dates...")}</p>}
 <p style={{ ...styles.label, marginTop: 14, textAlign: "center" }}>{tr("Sélectionnez une date :", "Select a date:")}</p>
 {datesForMonth.length > 0 ? (
-  <div style={{ maxHeight: 360, overflowY: "auto", overscrollBehavior: "contain", padding: "4px 8px 8px 0", marginTop: 8 }}>
+  <div style={{ maxHeight: 240, overflowY: "auto", overscrollBehavior: "contain", padding: "4px 8px 8px 0", marginTop: 8 }}>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
       {datesForMonth.map((date) => {
         const active = selectedDate === date;
