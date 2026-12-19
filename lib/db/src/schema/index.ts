@@ -60,6 +60,7 @@ export const diveParticipants = pgTable("dive_participants", {
   clothingSize: text("clothing_size").notNull(),
   finSize: text("fin_size").notNull(),
   age: integer("age"),
+  camping: text("camping"),
   divingLevel: text("diving_level"),
 });
 
