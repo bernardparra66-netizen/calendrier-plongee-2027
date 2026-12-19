@@ -6,6 +6,7 @@ type Participant = {
   lastName: string;
   phone: string;
   email: string;
+  camping: string;
   clothingSize: string;
   finSize: string;
   age: number | null;
@@ -55,6 +56,7 @@ const emptyParticipant = (): Participant => ({
   lastName: "",
   phone: "",
   email: "",
+  camping: "",
   clothingSize: "",
   finSize: "",
   age: null,
@@ -796,13 +798,36 @@ export default function App() {
                   <label style={styles.label}>{tr("Nom *", "Last name *")}</label>
                   <input style={styles.input} value={person.lastName} onChange={(e) => updateParticipant(index, "lastName", e.target.value)} />
                 </div>
-                <div>
-                  <label style={styles.label}>{tr("Téléphone *", "Phone *")}</label>
-                  <input style={styles.input} type="tel" value={person.phone} onChange={(e) => updateParticipant(index, "phone", e.target.value)} />
-                </div>
-                <div>
-                  <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
-                  <input style={styles.input} type="email" value={person.email} onChange={(e) => updateParticipant(index, "email", e.target.value)} />
+                <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+                  <div>
+                    <label style={styles.label}>{tr("Téléphone *", "Phone *")}</label>
+                    <input style={styles.input} type="tel" value={person.phone} onChange={(e) => updateParticipant(index, "phone", e.target.value)} />
+                  </div>
+                  <div>
+                    <label style={styles.label}>{tr("Adresse e-mail *", "Email address *")}</label>
+                    <input style={styles.input} type="email" value={person.email} onChange={(e) => updateParticipant(index, "email", e.target.value)} />
+                  </div>
+                  <div>
+                    <label style={styles.label}>{tr("Campings", "Campsites")}</label>
+                    <select style={styles.input} value={person.camping} onChange={(e) => updateParticipant(index, "camping", e.target.value)}>
+                      <option value="">{tr("Choisir un camping", "Choose a campsite")}</option>
+                      {[
+                        "Camping Le Dauphin",
+                        "Camping Le Littoral",
+                        "Camping Le Pearl",
+                        "La Chapelle",
+                        "Les Galets",
+                        "Le Soleil",
+                        "Camping Le Front de Mer",
+                        "Camping Les Marsouins",
+                        "Camping Club Goélia",
+                        "Camping L'Étoile d'Or",
+                        "Camping Le Catalan",
+                        "Camping Saint André",
+                        "Camping Le Lagon",
+                      ].map((camping) => <option key={camping} value={camping}>{camping}</option>)}
+                    </select>
+                  </div>
                 </div>
                 <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
                 <div>
