@@ -75,43 +75,26 @@ export async function seedSeasonSchedule() {
           )
       `);
 
-      // Tuesday 14:00 training is offered at both Racou and Peyrefite.
+      // Retire des disponibilités les anciennes options qui ne correspondent plus aux règles 2027.
+      // Les réservations existantes restent intactes : seules les options sont désactivées.
       await tx.execute(sql`
-        INSERT INTO dive_slots (service_date, site, start_time)
-        SELECT day::date, sites.site, '14:00:00'::time
-        FROM generate_series(${seasonStart}::date, ${seasonEnd}::date, interval '1 day') AS dates(day)
-        CROSS JOIN (VALUES ('racou'), ('peyrefite')) AS sites(site)
-        WHERE EXTRACT(ISODOW FROM day) = 2
-        ON CONFLICT (service_date, site, start_time) DO NOTHING
+        UPDATE dive_slot_options
+        SET enabled = false
+        WHERE activity = 'exploration'
+          AND slot_id IN (
+            SELECT id FROM dive_slots
+            WHERE site <> 'peyrefite' OR start_time <> '09:00:00'
+          )
       `);
       await tx.execute(sql`
-        INSERT INTO dive_slot_options
-          (slot_id, option_key, activity, training_program, price_cents, camping_price_cents, capacity, duration_minutes, minimum_age, enabled)
-        SELECT id, 'exploration', 'exploration', NULL, 6900, NULL, 4, 60, NULL, true
-        FROM dive_slots
-        WHERE site = 'racou'
-          AND start_time = '14:00:00'
-          AND service_date BETWEEN ${seasonStart}::date AND ${seasonEnd}::date
-          AND EXTRACT(ISODOW FROM service_date) = 2
-        ON CONFLICT (slot_id, option_key) DO NOTHING
-      `);
-      await tx.execute(sql`
-        INSERT INTO dive_slot_options
-          (slot_id, option_key, activity, training_program, price_cents, camping_price_cents, capacity, duration_minutes, minimum_age, enabled)
-        SELECT s.id, 'training:' || t.program, 'training', t.program, t.price_cents, NULL, t.capacity, 60, NULL, true
-        FROM dive_slots s
-        CROSS JOIN (VALUES
-          ('decouverte', 12900, 2),
-          ('pe12', 23800, 4),
-          ('pe12-to-n1', 26900, 4),
-          ('niveau1', 43500, 4),
-          ('technique', 7900, 4)
-        ) AS t(program, price_cents, capacity)
-        WHERE s.start_time = '14:00:00'
-          AND s.service_date BETWEEN ${seasonStart}::date AND ${seasonEnd}::date
-          AND EXTRACT(ISODOW FROM s.service_date) = 2
-          AND s.site IN ('racou', 'peyrefite')
-        ON CONFLICT (slot_id, option_key) DO NOTHING
+        UPDATE dive_slot_options
+        SET enabled = false
+        WHERE activity = 'training'
+          AND slot_id IN (
+            SELECT id FROM dive_slots
+            WHERE EXTRACT(ISODOW FROM service_date) = 2
+              AND start_time = '14:00:00'
+          )
       `);
       logger.info("Existing 2027 schedule found; completing missing dates and activity options.");
     }
@@ -131,10 +114,7 @@ export async function seedSeasonSchedule() {
         definitions.push({ serviceDate, site, startTime: timeLabel(minute) });
       }
       definitions.push({ serviceDate, site, startTime: "13:00:00" });
-      if (weekday === 2) {
-        definitions.push({ serviceDate, site: "racou", startTime: "14:00:00" });
-        definitions.push({ serviceDate, site: "peyrefite", startTime: "14:00:00" });
-      }
+      // Aucun créneau d'activité n'est proposé le mardi après-midi.
     }
 
     await tx.insert(diveSlots).values(definitions).onConflictDoNothing();
@@ -185,7 +165,7 @@ export async function seedSeasonSchedule() {
         });
       }
 
-      if (isRacou && weekday === 2 && startTime === "14:00") {
+      if (!isRacou && startTime === "09:00") {
         options.push({
           slotId: slot.id,
           optionKey: "exploration",
@@ -197,23 +177,11 @@ export async function seedSeasonSchedule() {
           minimumAge: null,
         });
       }
-      if (!isRacou && (startTime === "09:00" || startTime === "10:00")) {
-        options.push({
-          slotId: slot.id,
-          optionKey: "exploration",
-          activity: "exploration" as const,
-          trainingProgram: null,
-          priceCents: 6_900,
-          capacity: 4,
-          durationMinutes: 60,
-          minimumAge: null,
-        });
-      }
-      const isTuesdayAfternoonTraining = weekday === 2 && startTime === "14:00";
       const isThursdayOrFridayTraining =
+        !isRacou &&
         (weekday === 4 || weekday === 5) &&
         (startTime === "11:00" || startTime === "12:00");
-      if (isTuesdayAfternoonTraining || (!isRacou && isThursdayOrFridayTraining)) {
+      if (isThursdayOrFridayTraining) {
         for (const training of trainingPrograms) {
           options.push({
             slotId: slot.id,
