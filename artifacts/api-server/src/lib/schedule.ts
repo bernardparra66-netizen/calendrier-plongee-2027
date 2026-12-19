@@ -40,7 +40,7 @@ export async function seedSeasonSchedule() {
     if (existing.length) {
       await tx
         .update(diveSlotOptions)
-        .set({ priceCents: 9_900, campingPriceCents: 9_500 })
+        .set({ priceCents: 9_900, campingPriceCents: 9_500, minimumAge: 8 })
         .where(eq(diveSlotOptions.activity, "baptism"));
       await tx
         .update(diveSlotOptions)
@@ -166,7 +166,7 @@ export async function seedSeasonSchedule() {
           campingPriceCents: 9_500,
           capacity: 1,
           durationMinutes: 30,
-          minimumAge: null,
+          minimumAge: 8,
         });
       }
 
