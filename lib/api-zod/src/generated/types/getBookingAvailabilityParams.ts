@@ -9,7 +9,7 @@ import type { Site } from './site';
 
 export type GetBookingAvailabilityParams = {
 /**
- * @pattern ^2027-(06|07|08|09)$
+ * @pattern ^2027-(05|06|07|08|09)$
  */
 month: string;
 site?: Site;

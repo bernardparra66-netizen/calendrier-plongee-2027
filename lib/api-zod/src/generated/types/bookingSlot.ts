@@ -10,7 +10,7 @@ import type { Site } from './site';
 
 export interface BookingSlot {
   id: string;
-  /** @pattern ^2027-(06|07|08|09)-[0-3][0-9]$ */
+  /** @pattern ^2027-(05|06|07|08|09)-[0-3][0-9]$ */
   date: string;
   site: Site;
   siteLabel: string;
