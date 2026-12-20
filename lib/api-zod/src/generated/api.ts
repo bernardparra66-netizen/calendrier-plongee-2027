@@ -507,7 +507,6 @@ export const UpdateAdminSlotOptionResponse = zod.object({
 })
 
 
-);
 
 
 export const GetBookingAvailabilityQueryParams = zod.object({
