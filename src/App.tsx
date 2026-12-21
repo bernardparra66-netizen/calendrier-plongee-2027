@@ -109,7 +109,7 @@ function getDayColors(date: string) {
   const weekday = new Date(`${date}T12:00:00`).getDay();
   if (weekday === 2) return { background: "#fff0f3", border: "#e9b5c3" };
   if (weekday === 4) return { background: "#d9f2df", border: "#82c995" };
-  if (weekday === 5) return { background: "#dceeff", border: "#a9cbea" };
+  if (weekday === 5) return { background: "#9fc9f2", border: "#5b9bd5" };
   return { background: "#ffffff", border: "#d8e5eb" };
 }
 
