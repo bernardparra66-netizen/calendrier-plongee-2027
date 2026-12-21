@@ -618,9 +618,12 @@ export default function App() {
                                                   onClick={() => chooseOption(slot, option)}
                                                   style={{
                                                     ...styles.option,
-                                                    ...(selectedActivity === "baptism"
-                                                      ? { flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, padding: "5px 4px", textAlign: "center" as const }
-                                                      : {}),
+                                                    flexDirection: "column",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    gap: 4,
+                                                    padding: "10px 8px",
+                                                    textAlign: "center",
                                                     ...(selectedOption?.id === option.id &&
                                                     selectedSlot?.id === slot.id
                                                       ? styles.optionSelected
@@ -628,17 +631,12 @@ export default function App() {
                                                     ...(!canBook ? styles.disabled : {}),
                                                   }}
                                                 >
-                                                  {selectedActivity === "baptism" ? (
-                                                    <>
-                                                      <strong style={{ fontSize: 18 }}>{slot.startTime.slice(0, 5)}</strong>
-                                                      <span>{tr("Choisir ce créneau", "Select this time slot")}</span>
-                                                    </>
-                                                  ) : (
-                                                    <>
-                                                      <span>{displayActivityLabel(option.activityLabel, language)}</span>
-                                                      <strong>{euro(option.priceCents)}</strong>
-                                                    </>
-                                                  )}
+                                                  <>
+                                                    <strong>{tr("Date :", "Date:")} {formatDate(slot.date, language)}</strong>
+                                                    <strong>{tr("Horaire :", "Time:")} {slot.startTime.slice(0, 5)}</strong>
+                                                    <span>{displayActivityLabel(option.activityLabel, language)}</span>
+                                                    <strong>{euro(option.priceCents)}</strong>
+                                                  </>
                                                   <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
                                                     {option.available === null
                                                       ? "Disponibilité à confirmer"
@@ -659,12 +657,20 @@ export default function App() {
                                                 }}
                                                 style={{
                                                   ...styles.option,
+                                                  flexDirection: "column",
+                                                  alignItems: "center",
+                                                  justifyContent: "center",
+                                                  gap: 4,
+                                                  padding: "10px 8px",
+                                                  textAlign: "center",
                                                   ...(selectedSlot?.id === slot.id && !selectedOption
                                                     ? styles.optionSelected
                                                     : {}),
                                                   ...(!groupCanBook ? styles.disabled : {}),
                                                 }}
                                               >
+                                                <strong>{tr("Date :", "Date:")} {formatDate(slot.date, language)}</strong>
+                                                <strong>{tr("Horaire :", "Time:")} {slot.startTime.slice(0, 5)}</strong>
                                                 <span>{tr("Formation", "Training")}</span>
                                                 <strong>{tr("À partir de 79 €", "From €79")}</strong>
                                                 <small style={{ width: "100%", fontSize: 11, opacity: 0.8 }}>
