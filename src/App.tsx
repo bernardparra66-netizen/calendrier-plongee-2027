@@ -578,7 +578,7 @@ export default function App() {
                               <div style={{ ...styles.timeGrid, gridTemplateColumns: `repeat(${periodSlots.length}, minmax(90px, 1fr))`, overflowX: "auto" }}>
                                 {periodSlots.map((slot) => (
                                   <div key={slot.id} style={selectedActivity === "baptism" ? { minWidth: 0 } : styles.timeCard}>
-                                    {selectedActivity !== "baptism" && (
+                                    {selectedActivity !== "baptism" && selectedActivity !== "snorkeling" && (
                                       <strong style={styles.timeCardTitle}>
                                         {slot.startTime.slice(0, 5)}
                                       </strong>
