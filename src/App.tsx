@@ -297,8 +297,7 @@ export default function App() {
   function chooseOption(slot: BookingSlot, option: BookingOption) {
     setSelectedSlot(slot);
     setSelectedOption(option);
-    setParticipants([emptyParticipant()]);
-    setError("");
+    setParticipants([emptyParticipant()]);    setError("");
   }
 
   function updateParticipant(
@@ -597,8 +596,7 @@ export default function App() {
                                         const visibleOptions = slot.options.filter(
                                           (option) =>
                                             option.enabled &&
-                                            optionMatchesActivity(option) &&
-                                            !(isGroupedTraining && option.activity === "training")
+                                            optionMatchesActivity(option) &&                                            !(isGroupedTraining && option.activity === "training")
                                         );
                                         const groupCanBook =
                                           slot.enabled &&
@@ -812,7 +810,7 @@ export default function App() {
                   <div>
                     <label style={styles.label}>{tr("Campings", "Campsites")}</label>
                     <select style={styles.input} value={person.camping} onChange={(e) => updateParticipant(index, "camping", e.target.value)}>
-                      
+                      <option value="">{tr("Choisir votre camping", "Choose your campsite")}</option>
                       {[
                         "Le Dauphin",
                         "Le Littoral",
@@ -897,7 +895,6 @@ export default function App() {
               </div>
             </div>
           ))}
-
           <h3 style={styles.total}>
             Total : {euro(
               (promoCode.trim().toLowerCase() === "ete2027" &&
