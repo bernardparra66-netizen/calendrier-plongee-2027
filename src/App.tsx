@@ -632,7 +632,6 @@ export default function App() {
                                                   }}
                                                 >
                                                   <>
-                                                    <strong>{tr("Date :", "Date:")} {formatDate(slot.date, language)}</strong>
                                                     <strong>{tr("Horaire :", "Time:")} {slot.startTime.slice(0, 5)}</strong>
                                                     <span>{displayActivityLabel(option.activityLabel, language)}</span>
                                                     <strong>{euro(option.priceCents)}</strong>
@@ -669,7 +668,6 @@ export default function App() {
                                                   ...(!groupCanBook ? styles.disabled : {}),
                                                 }}
                                               >
-                                                <strong>{tr("Date :", "Date:")} {formatDate(slot.date, language)}</strong>
                                                 <strong>{tr("Horaire :", "Time:")} {slot.startTime.slice(0, 5)}</strong>
                                                 <span>{tr("Formation", "Training")}</span>
                                                 <strong>{tr("À partir de 79 €", "From €79")}</strong>
