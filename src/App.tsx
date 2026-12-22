@@ -293,6 +293,8 @@ export default function App() {
     setSlots([]);
     setSelectedSlot(null);
     setSelectedOption(null);
+    setBaptismAssignments([]);
+    setParticipants([emptyParticipant()]);
     setError("");
   }
 
