@@ -177,6 +177,7 @@ export default function App() {
   const [participants, setParticipants] = useState<Participant[]>([
     emptyParticipant(),
   ]);
+  const [baptismAssignments, setBaptismAssignments] = useState<Array<{ slot: BookingSlot; option: BookingOption }>>([]);
   const [promoCode, setPromoCode] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -298,7 +299,11 @@ export default function App() {
   function chooseOption(slot: BookingSlot, option: BookingOption) {
     setSelectedSlot(slot);
     setSelectedOption(option);
-    setParticipants([emptyParticipant()]);    setError("");
+    setParticipants([emptyParticipant()]);
+    setBaptismAssignments(
+      selectedActivity === "baptism" ? [{ slot, option }] : []
+    );
+    setError("");
   }
 
   function updateParticipant(
@@ -326,6 +331,37 @@ export default function App() {
       )
     );
   }
+  const nextBaptismAssignment = useMemo(() => {
+    if (selectedActivity !== "baptism" || !baptismAssignments.length) return null;
+    const last = baptismAssignments[baptismAssignments.length - 1]!;
+    const [lastHour, lastMinute] = last.slot.startTime.split(":").map(Number);
+    const earliestStart = lastHour * 60 + lastMinute + last.option.durationMinutes;
+    return slots
+      .filter((slot) => slot.date === last.slot.date && slot.site === last.slot.site)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      .map((slot) => ({
+        slot,
+        option: slot.options.find((item) => item.activity === "baptism" && item.enabled && item.bookable && (item.available ?? 0) > 0) ?? null,
+      }))
+      .find(({ slot, option }) => {
+        const [hour, minute] = slot.startTime.split(":").map(Number);
+        return hour * 60 + minute >= earliestStart && Boolean(slot.enabled && option);
+      }) ?? null;
+  }, [slots, selectedActivity, baptismAssignments]);
+
+  function addBaptismParticipant() {
+    if (!nextBaptismAssignment || participants.length >= 12) return;
+    setParticipants((current) => [...current, emptyParticipant()]);
+    setBaptismAssignments((current) => [
+      ...current,
+      {
+        slot: nextBaptismAssignment.slot,
+        option: nextBaptismAssignment.option!,
+      },
+    ]);
+    setError("");
+  }
+
 
   async function checkout() {
     if (!selectedSlot || !selectedOption) return;
@@ -338,7 +374,7 @@ export default function App() {
         !person.email.trim() ||
         !person.clothingSize.trim() ||
         !person.finSize.trim() ||
-        person.age === null || person.age < 7 || person.age > 17 ||
+        person.age === null || person.age < (selectedActivity === "baptism" ? 8 : 7) || person.age > 17 ||
         ((selectedActivity === "exploration" || isTrainingSelection) &&
           (!person.divingLevel ||
             (person.divingLevel === "Autre niveau" && !person.otherDivingLevel.trim())))
@@ -352,24 +388,48 @@ export default function App() {
     setError("");
 
     try {
-      const response = await fetch("/api/booking/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slotId: selectedSlot.id,
-          optionId: selectedOption.id,
-          promoCode,
-          participants: participants.map((person) => ({
-            ...person,
-            divingLevel:
-              selectedActivity === "exploration" || isTrainingSelection
-                ? person.divingLevel === "Autre niveau"
-                  ? person.otherDivingLevel.trim()
-                  : person.divingLevel
-                : null,
-          })),
-        }),
-      });
+      const groupedBaptism = selectedActivity === "baptism" && participants.length > 1;
+      const response = await fetch(
+        groupedBaptism ? "/api/booking/checkout-group" : "/api/booking/checkout",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            groupedBaptism
+              ? {
+                  promoCode,
+                  bookings: participants.map((person, index) => ({
+                    slotId: baptismAssignments[index]!.slot.id,
+                    optionId: baptismAssignments[index]!.option.id,
+                    participant: {
+                      firstName: person.firstName,
+                      lastName: person.lastName,
+                      phone: person.phone,
+                      email: person.email,
+                      clothingSize: person.clothingSize,
+                      finSize: person.finSize,
+                      age: person.age,
+                      camping: person.camping,
+                    },
+                  })),
+                }
+              : {
+                  slotId: selectedSlot.id,
+                  optionId: selectedOption.id,
+                  promoCode,
+                  participants: participants.map((person) => ({
+                    ...person,
+                    divingLevel:
+                      selectedActivity === "exploration" || isTrainingSelection
+                        ? person.divingLevel === "Autre niveau"
+                          ? person.otherDivingLevel.trim()
+                          : person.divingLevel
+                        : null,
+                  })),
+                }
+          ),
+        }
+      );
 
       const data = await response.json();
 
@@ -754,7 +814,9 @@ export default function App() {
             </div>
             <div>
               <strong>Heure :</strong>
-              <div>{selectedSlot.startTime.slice(0, 5)}</div>
+              <div>{selectedActivity === "baptism" && baptismAssignments.length > 1
+                ? baptismAssignments.map((item) => item.slot.startTime.slice(0, 5)).join(" · ")
+                : selectedSlot.startTime.slice(0, 5)}</div>
             </div>
             <div>
               <strong>{tr("Lieu :", "Location:")}</strong>
@@ -790,7 +852,14 @@ export default function App() {
 
           {participants.map((person, index) => (
             <div key={index} style={styles.person}>
-              <h3>{tr("Participant", "Participant")} {index + 1}</h3>
+              <h3>
+                {tr("Participant", "Participant")} {index + 1}
+                {selectedActivity === "baptism" && baptismAssignments[index] && (
+                  <span style={{ fontWeight: 500, marginLeft: 10, color: "#087da5" }}>
+                    {tr("Créneau :", "Time:")} {baptismAssignments[index]!.slot.startTime.slice(0, 5)}
+                  </span>
+                )}
+              </h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
                 <div>
                   <label style={styles.label}>{tr("Prénom *", "First name *")}</label>
@@ -854,11 +923,15 @@ export default function App() {
                   <label style={styles.label}>{tr("Âge du mineur *", "Minor's age *")}</label>
                   <select style={styles.input} value={person.age ?? ""} onChange={(e) => updateParticipant(index, "age", e.target.value)}>
                     <option value="">{tr("Choisir l'âge", "Choose age")}</option>
-                    {Array.from({ length: 11 }, (_, i) => i + 7).map((age) => (
+                    {Array.from(
+                      { length: 18 - (selectedActivity === "baptism" ? 8 : 7) },
+                      (_, i) => i + (selectedActivity === "baptism" ? 8 : 7)
+                    ).map((age) => (
                       <option key={age} value={age}>{age} {tr("ans", "years")}</option>
                     ))}
                   </select>
                 </div>
+                {index === 0 && (
                 <div>
                   <label style={styles.label}>{tr("Code promo", "Promo code")}</label>
                   <input
@@ -869,6 +942,7 @@ export default function App() {
                     onChange={(e) => setPromoCode(e.target.value)}
                   />
                 </div>
+                )}
                 </div>
                 {(selectedActivity === "exploration" || isTrainingSelection) && (
                   <div>
@@ -897,12 +971,41 @@ export default function App() {
               </div>
             </div>
           ))}
+          {selectedActivity === "baptism" && (
+            <div style={{ marginTop: 18 }}>
+              <button
+                type="button"
+                onClick={addBaptismParticipant}
+                disabled={!nextBaptismAssignment || participants.length >= 12 || sending}
+                style={{
+                  ...styles.addParticipantButton,
+                  opacity: !nextBaptismAssignment || participants.length >= 12 ? 0.5 : 1,
+                  cursor: !nextBaptismAssignment || participants.length >= 12 ? "not-allowed" : "pointer",
+                }}
+              >
+                + {tr("Ajouter un participant", "Add a participant")}
+              </button>
+              <p style={styles.small}>
+                {nextBaptismAssignment
+                  ? tr("Le participant ajouté sera placé sur le prochain créneau disponible.", "The added participant will be assigned to the next available time slot.")
+                  : tr("Aucun créneau suivant disponible pour ce jour.", "No following time slot is available for this day.")}
+              </p>
+            </div>
+          )}
+
           <h3 style={styles.total}>
             Total : {euro(
-              (promoCode.trim().toLowerCase() === "ete2027" &&
-              selectedOption.campingPriceCents !== null
-                ? selectedOption.campingPriceCents
-                : selectedOption.priceCents) * participants.length
+              selectedActivity === "baptism"
+                ? baptismAssignments.reduce((total, item) => {
+                    const price = promoCode.trim().toLowerCase() === "ete2027" && item.option.campingPriceCents !== null
+                      ? item.option.campingPriceCents
+                      : item.option.priceCents;
+                    return total + price;
+                  }, 0)
+                : (promoCode.trim().toLowerCase() === "ete2027" &&
+                  selectedOption.campingPriceCents !== null
+                    ? selectedOption.campingPriceCents
+                    : selectedOption.priceCents) * participants.length
             )}
           </h3>
 
@@ -1152,6 +1255,18 @@ const styles: Record<string, React.CSSProperties> = {
     textAlign: "right",
     color: "#075675",
     marginTop: 25,
+  },
+  addParticipantButton: {
+    display: "block",
+    width: "100%",
+    padding: "13px 16px",
+    border: "1px solid #087da5",
+    borderRadius: 9,
+    background: "#eef8fb",
+    color: "#075675",
+    fontSize: 16,
+    fontWeight: 700,
+    cursor: "pointer",
   },
   payButton: {
     width: "100%",
