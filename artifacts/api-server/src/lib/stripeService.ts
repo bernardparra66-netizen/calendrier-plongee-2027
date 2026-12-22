@@ -106,6 +106,7 @@ export async function createCheckoutSession(args: {
   activityLabel: string;
   appUrl: string;
   bookingIds?: string[];
+  lineItems?: Array<{ price: string; quantity: number }>;
 }): Promise<Stripe.Checkout.Session> {
   const stripe = await getUncachableStripeClient();
   const success = new URL(`${args.appUrl}/confirmation`);
@@ -118,7 +119,7 @@ export async function createCheckoutSession(args: {
 
   return stripe.checkout.sessions.create({
     mode: "payment",
-    line_items: [{ price: args.priceId, quantity: args.count }],
+    line_items: args.lineItems ?? [{ price: args.priceId, quantity: args.count }],
     client_reference_id: args.bookingId,
     metadata: {
       bookingId: args.bookingId,
