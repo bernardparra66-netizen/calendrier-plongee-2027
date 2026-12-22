@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type {
   Activity,
   BookingOption,
@@ -71,6 +71,7 @@ type ActiveBookingRow = {
 
 type BookingRow = {
   id: string;
+  booking_group_id: string | null;
   slot_id: string;
   option_id: string;
   status: BookingStatus;
@@ -350,7 +351,7 @@ async function readBooking(
   lock = false,
 ) {
   const result = await client.query<BookingRow>(
-    `SELECT b.id, b.slot_id, b.option_id, b.status, b.participant_count,
+    `SELECT b.id, b.booking_group_id, b.slot_id, b.option_id, b.status, b.participant_count,
             b.total_cents, b.checkout_session_id, b.payment_intent_id,
             b.access_token_hash, b.hold_expires_at,
             s.service_date::text, s.site, s.start_time::text,
@@ -385,7 +386,7 @@ async function getActiveDayBookings(
   client: PoolClient,
   serviceDate: string,
   site: Site,
-  excludeBookingId?: string,
+  excludeBookingIds: string[] = [],
 ) {
   const result = await client.query<ActiveBookingRow>(
     `SELECT b.id, b.slot_id, b.option_id, b.participant_count,
@@ -396,10 +397,10 @@ async function getActiveDayBookings(
        JOIN dive_slot_options o ON o.id = b.option_id
       WHERE s.service_date = $1 AND s.site = $2
         AND ${activeBookingsClause()}
-        AND ($3::uuid IS NULL OR b.id <> $3::uuid)
+        AND (cardinality($3::uuid[]) = 0 OR NOT (b.id = ANY($3::uuid[])))
       ORDER BY s.start_time
       FOR UPDATE OF b`,
-    [serviceDate, site, excludeBookingId ?? null],
+    [serviceDate, site, excludeBookingIds],
   );
   return result.rows;
 }
@@ -670,6 +671,226 @@ export async function createBookingHold(args: {
         [bookingId],
       )
       .catch(() => undefined);
+    throw error;
+  }
+}
+
+
+export async function createGroupedBaptismHold(args: {
+  bookings: Array<{
+    slotId: string;
+    optionId: string;
+    participant: ParticipantInput;
+  }>;
+  appUrl: string;
+  promoCode?: string | null;
+}) {
+  if (args.bookings.length < 2 || args.bookings.length > 12) {
+    throw new BookingError("Ajoutez entre 2 et 12 participants.", 400);
+  }
+  if (new Set(args.bookings.map((item) => item.slotId)).size !== args.bookings.length) {
+    throw new BookingError("Chaque participant doit avoir son propre créneau.", 400);
+  }
+
+  const client = await pool.connect();
+  const token = randomBytes(32).toString("base64url");
+  const bookingGroupId = randomUUID();
+  const holdExpiresAt = new Date(Date.now() + 35 * 60 * 1000);
+  let bookingIds: string[] = [];
+  let bookingPrices: number[] = [];
+  let totalCents = 0;
+  let site: Site | null = null;
+  let selectedDate = "";
+
+  try {
+    await client.query("BEGIN");
+    const slotIds = args.bookings.map((item) => item.slotId);
+    const slotResult = await client.query<SlotRow>(
+      "SELECT id, service_date::text, site, start_time::text, enabled FROM dive_slots WHERE id = ANY($1::uuid[]) ORDER BY service_date, site, start_time FOR UPDATE",
+      [slotIds],
+    );
+    if (slotResult.rows.length !== args.bookings.length) {
+      throw new BookingError("Un des créneaux choisis n’existe plus.", 404);
+    }
+    const slotById = new Map(slotResult.rows.map((slot) => [slot.id, slot]));
+    const ordered = [...args.bookings].sort((a, b) =>
+      (slotById.get(a.slotId)?.start_time ?? "").localeCompare(
+        slotById.get(b.slotId)?.start_time ?? "",
+      ),
+    );
+    const firstSlot = slotById.get(ordered[0]!.slotId)!;
+    selectedDate = firstSlot.service_date;
+    site = firstSlot.site;
+    if (slotResult.rows.some((slot) => slot.service_date !== selectedDate || slot.site !== site)) {
+      throw new BookingError("Tous les baptêmes doivent être réservés le même jour et au même lieu.", 400);
+    }
+    await lockServiceDay(client, site, selectedDate);
+
+    const optionsResult = await client.query<OptionRow>(
+      "SELECT id, slot_id, activity, training_program, price_cents, camping_price_cents, capacity, duration_minutes, minimum_age, enabled FROM dive_slot_options WHERE id = ANY($1::uuid[]) FOR UPDATE",
+      [ordered.map((item) => item.optionId)],
+    );
+    const optionById = new Map(optionsResult.rows.map((option) => [option.id, option]));
+    if (optionsResult.rows.length !== ordered.length) {
+      throw new BookingError("Une activité sélectionnée n’est plus disponible.", 400);
+    }
+
+    const active = await getActiveDayBookings(client, selectedDate, site);
+    const prepared: Array<{
+      slot: SlotRow;
+      option: OptionRow;
+      participant: ParticipantInput;
+      priceCents: number;
+    }> = [];
+    let previousEnd = -1;
+
+    const normalizedPromoCode = args.promoCode?.trim().toLowerCase();
+    if (normalizedPromoCode) {
+      const promoResult = await client.query<{ id: string }>(
+        "SELECT id FROM dive_promo_codes WHERE code = $1 AND enabled = true LIMIT 1",
+        [normalizedPromoCode],
+      );
+      if (!promoResult.rows.length || normalizedPromoCode !== "ete2027") {
+        throw new BookingError("Code promo invalide.", 400);
+      }
+    }
+
+    for (const item of ordered) {
+      const slot = slotById.get(item.slotId)!;
+      const option = optionById.get(item.optionId)!;
+      const participant = item.participant;
+      if (!slot.enabled || !option.enabled || option.slot_id !== slot.id) {
+        throw new BookingError("Un des créneaux est fermé aux réservations.");
+      }
+      if (option.activity !== "baptism" || option.capacity !== 1) {
+        throw new BookingError("Chaque participant doit être inscrit sur un créneau de baptême individuel.");
+      }
+      validateParticipants(option, [participant]);
+      if (participant.age === null || participant.age < 8) {
+        throw new BookingError("Le baptême est réservé aux personnes de 8 ans et plus.", 400);
+      }
+      if (slot.site === "racou" && slot.start_time.slice(0, 5) === "09:00") {
+        throw new BookingError("Les réservations à 09:00 ne sont plus proposées au Racou.");
+      }
+
+      const start = minutesFromTime(slot.start_time);
+      const end = endMinutes(slot.start_time, option.duration_minutes);
+      if (start < previousEnd) {
+        throw new BookingError("Les créneaux des participants doivent être successifs et sans chevauchement.", 400);
+      }
+      previousEnd = end;
+
+      const activeInSlot = active.filter((booking) => booking.slot_id === slot.id);
+      if (activeInSlot.length) {
+        throw new BookingError("Le créneau de " + slot.start_time.slice(0, 5) + " vient d’être réservé. Choisissez un autre horaire.");
+      }
+      const conflicts = active.some((booking) =>
+        overlaps(
+          start,
+          end,
+          minutesFromTime(booking.start_time),
+          endMinutes(booking.start_time, booking.duration_minutes),
+        ),
+      );
+      if (conflicts) {
+        throw new BookingError("Le créneau de " + slot.start_time.slice(0, 5) + " n’est plus disponible.");
+      }
+      const overlappingGroup = prepared.some((booking) =>
+        overlaps(
+          start,
+          end,
+          minutesFromTime(booking.slot.start_time),
+          endMinutes(booking.slot.start_time, booking.option.duration_minutes),
+        ),
+      );
+      if (overlappingGroup) {
+        throw new BookingError("Deux participants ne peuvent pas avoir des horaires qui se chevauchent.", 400);
+      }
+
+      let priceCents = option.price_cents;
+      if (normalizedPromoCode) {
+        if (option.camping_price_cents === null) {
+          throw new BookingError("Ce tarif camping n'est pas disponible pour les baptêmes.", 400);
+        }
+        priceCents = option.camping_price_cents;
+      }
+      prepared.push({ slot, option, participant, priceCents });
+      totalCents += priceCents;
+    }
+
+    for (const item of prepared) {
+      const created = await client.query<{ id: string }>(
+        "INSERT INTO dive_bookings (booking_group_id, slot_id, option_id, status, participant_count, total_cents, access_token_hash, hold_expires_at) VALUES ($1, $2, $3, 'pending', 1, $4, $5, $6) RETURNING id",
+        [bookingGroupId, item.slot.id, item.option.id, item.priceCents, tokenHash(token), holdExpiresAt],
+      );
+      const bookingId = created.rows[0]!.id;
+      bookingIds.push(bookingId);
+      bookingPrices.push(item.priceCents);
+      const person = item.participant;
+      await client.query(
+        "INSERT INTO dive_participants (booking_id, first_name, last_name, phone, email, clothing_size, fin_size, age, camping, diving_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+        [bookingId, person.firstName, person.lastName, person.phone, person.email,
+         person.clothingSize, person.finSize, person.age, person.camping || null, null],
+      );
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+
+  if (!bookingIds.length || !site) {
+    throw new Error("The grouped booking hold could not be created.");
+  }
+
+  try {
+    const offering: StripeOffering = {
+      activity: "baptism",
+      trainingProgram: null,
+      activityLabel: getActivityLabel("baptism", null),
+      priceCents: 0,
+    };
+    const quantities = new Map<number, number>();
+    for (const priceCents of bookingPrices) {
+      quantities.set(priceCents, (quantities.get(priceCents) ?? 0) + 1);
+    }
+    const lineItems = await Promise.all(
+      Array.from(quantities.entries()).map(async ([priceCents, quantity]) => ({
+        price: await getOrCreateStripePrice({ ...offering, priceCents }),
+        quantity,
+      })),
+    );
+    const session = await createCheckoutSession({
+      bookingId: bookingIds[0]!,
+      token,
+      count: bookingIds.length,
+      totalCents,
+      holdExpiresAt,
+      priceId: lineItems[0]!.price,
+      lineItems,
+      bookingIds,
+      siteLabel: siteLabels[site],
+      activityLabel: "Baptême de plongée – " + bookingIds.length + " participants, créneaux successifs",
+      appUrl: args.appUrl,
+    });
+    if (!session.url) throw new Error("Stripe did not return a checkout URL.");
+    await pool.query(
+      "UPDATE dive_bookings SET checkout_session_id = $1, updated_at = NOW() WHERE id = $2 AND status = 'pending'",
+      [session.id, bookingIds[0]],
+    );
+    return {
+      bookingId: bookingIds[0],
+      accessToken: token,
+      checkoutUrl: session.url,
+      holdExpiresAt: holdExpiresAt.toISOString(),
+    };
+  } catch (error) {
+    await pool.query(
+      "UPDATE dive_bookings SET status = 'failed', updated_at = NOW() WHERE booking_group_id = $1 AND status = 'pending'",
+      [bookingGroupId],
+    ).catch(() => undefined);
     throw error;
   }
 }
