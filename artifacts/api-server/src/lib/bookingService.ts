@@ -1003,9 +1003,10 @@ async function settlePaidSession(
         .filter(Boolean)
         .sort();
       const expectedIds = [...affectedIds].sort();
-      const metadataMatches =
-        metadataIds.length === expectedIds.length &&
-        metadataIds.every((id, index) => id === expectedIds[index]);
+      const metadataMatches = booking.booking_group_id
+        ? metadataIds.length === expectedIds.length &&
+          metadataIds.every((id, index) => id === expectedIds[index])
+        : metadataIds.length === 0;
       const paymentMatches =
         session.metadata?.bookingId === booking.id &&
         session.client_reference_id === booking.id &&
