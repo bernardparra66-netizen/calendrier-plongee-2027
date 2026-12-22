@@ -321,7 +321,7 @@ router.patch("/admin/bookings/:bookingId", async (req, res) => {
         if (paymentIntentId) {
           await stripe.refunds.create(
             { payment_intent: paymentIntentId },
-            { idempotencyKey: `dive-refund-${params.data.bookingId}` },
+            { idempotencyKey: `dive-refund-payment-${paymentIntentId}` },
           );
         }
       }
