@@ -1129,16 +1129,19 @@ export async function confirmBookingPayment(args: {
   const settled = await settlePaidSession(args.bookingId, session);
   const result = settled.booking;
   if (!result) throw new BookingError("Réservation inconnue.", 404);
+  const confirmedBookings = settled.bookings ?? [result];
   return {
     bookingId: result.id,
     status: settled.status,
     date: result.service_date,
     siteLabel: siteLabels[result.site],
-    activityLabel: result.activity_label,
+    activityLabel: confirmedBookings.length > 1
+      ? `Baptême de plongée – ${confirmedBookings.length} participants`
+      : result.activity_label,
     trainingProgram: result.training_program,
     startTime: result.start_time.slice(0, 5),
-    participantCount: result.participant_count,
-    totalCents: result.total_cents,
+    participantCount: confirmedBookings.reduce((total, item) => total + item.participant_count, 0),
+    totalCents: confirmedBookings.reduce((total, item) => total + item.total_cents, 0),
   };
 }
 
