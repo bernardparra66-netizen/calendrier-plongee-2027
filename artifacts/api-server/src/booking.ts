@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request } from "express";
 import {
   CreateBookingCheckoutBody,
   CreateBookingCheckoutResponse,
+  createGroupedBaptismCheckoutBody,
   GetBookingAvailabilityQueryParams,
   GetBookingAvailabilityResponse,
   GetBookingConfirmationBody,
@@ -12,6 +13,7 @@ import {
   BookingError,
   confirmBookingPayment,
   createBookingHold,
+  createGroupedBaptismHold,
   listAvailability,
 } from "./lib/bookingService";
 
@@ -107,6 +109,34 @@ router.post("/booking/checkout", async (req, res) => {
         ...person,
         age: person.age ?? null,
         divingLevel: person.divingLevel ?? null,
+      })),
+    });
+    res.status(201).json(CreateBookingCheckoutResponse.parse(result));
+  } catch (error) {
+    respondWithError(res, error);
+  }
+});
+
+
+router.post("/booking/checkout-group", async (req, res) => {
+  const parsed = createGroupedBaptismCheckoutBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Vérifiez les informations de chaque participant et de chaque horaire." });
+    return;
+  }
+  try {
+    const result = await createGroupedBaptismHold({
+      appUrl: getAppBaseUrl(req),
+      promoCode: parsed.data.promoCode,
+      bookings: parsed.data.bookings.map((item) => ({
+        slotId: item.slotId,
+        optionId: item.optionId,
+        participant: {
+          ...item.participant,
+          age: item.participant.age ?? null,
+          camping: item.participant.camping ?? "",
+          divingLevel: null,
+        },
       })),
     });
     res.status(201).json(CreateBookingCheckoutResponse.parse(result));
