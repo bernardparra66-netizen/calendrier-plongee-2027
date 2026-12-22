@@ -710,6 +710,17 @@ export async function createGroupedBaptismHold(args: {
 
   try {
     await client.query("BEGIN");
+    const initialSlotResult = await client.query<{ service_date: string; site: Site }>(
+      "SELECT service_date::text, site FROM dive_slots WHERE id = $1",
+      [args.bookings[0]!.slotId],
+    );
+    if (!initialSlotResult.rows[0]) {
+      throw new BookingError("Un des créneaux choisis n’existe plus.", 404);
+    }
+    selectedDate = initialSlotResult.rows[0].service_date;
+    site = initialSlotResult.rows[0].site;
+    await lockServiceDay(client, site, selectedDate);
+
     const slotIds = args.bookings.map((item) => item.slotId);
     const slotResult = await client.query<SlotRow>(
       "SELECT id, service_date::text, site, start_time::text, enabled FROM dive_slots WHERE id = ANY($1::uuid[]) ORDER BY service_date, site, start_time FOR UPDATE",
@@ -724,13 +735,9 @@ export async function createGroupedBaptismHold(args: {
         slotById.get(b.slotId)?.start_time ?? "",
       ),
     );
-    const firstSlot = slotById.get(ordered[0]!.slotId)!;
-    selectedDate = firstSlot.service_date;
-    site = firstSlot.site;
     if (slotResult.rows.some((slot) => slot.service_date !== selectedDate || slot.site !== site)) {
       throw new BookingError("Tous les baptêmes doivent être réservés le même jour et au même lieu.", 400);
     }
-    await lockServiceDay(client, site, selectedDate);
 
     const optionsResult = await client.query<OptionRow>(
       "SELECT id, slot_id, activity, training_program, price_cents, camping_price_cents, capacity, duration_minutes, minimum_age, enabled FROM dive_slot_options WHERE id = ANY($1::uuid[]) FOR UPDATE",
