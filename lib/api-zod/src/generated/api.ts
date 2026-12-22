@@ -117,6 +117,25 @@ export const CreateBookingCheckoutBody = zod.object({
 })).min(1).max(createBookingCheckoutBodyParticipantsMax)
 })
 
+
+export const createGroupedBaptismCheckoutBody = zod.object({
+  "promoCode": zod.string().max(50).nullish(),
+  "bookings": zod.array(zod.object({
+    "slotId": zod.string().uuid(),
+    "optionId": zod.string().uuid(),
+    "participant": zod.object({
+      "firstName": zod.string().min(1).max(100),
+      "lastName": zod.string().min(1).max(100),
+      "phone": zod.string().min(6).max(40),
+      "email": zod.string().email().max(254),
+      "clothingSize": zod.string().min(1).max(20),
+      "finSize": zod.string().min(1).max(20),
+      "age": zod.number().int().min(1).max(120).nullish(),
+      "camping": zod.string().max(100).nullish()
+    })
+  })).min(2).max(12)
+});
+
 export const createBookingCheckoutResponseHoldExpiresAtRegExp = new RegExp('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.+-]+Z$');
 
 

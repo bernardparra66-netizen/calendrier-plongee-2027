@@ -35,6 +35,7 @@ export const diveSlotOptions = pgTable("dive_slot_options", {
 
 export const diveBookings = pgTable("dive_bookings", {
   id: uuid("id").defaultRandom().primaryKey(),
+  bookingGroupId: uuid("booking_group_id"),
   slotId: uuid("slot_id").notNull().references(() => diveSlots.id),
   optionId: uuid("option_id").notNull().references(() => diveSlotOptions.id),
   status: text("status").notNull(),
