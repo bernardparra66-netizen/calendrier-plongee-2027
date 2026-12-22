@@ -257,8 +257,9 @@ router.patch("/admin/bookings/:bookingId", async (req, res) => {
       const initial = await client.query<{
         site: Site;
         service_date: string;
+        booking_group_id: string | null;
       }>(
-        `SELECT s.site, s.service_date::text
+        `SELECT s.site, s.service_date::text, b.booking_group_id
            FROM dive_bookings b
            JOIN dive_slots s ON s.id = b.slot_id
           WHERE b.id = $1`,
@@ -270,6 +271,7 @@ router.patch("/admin/bookings/:bookingId", async (req, res) => {
       }
       site = initial.rows[0].site;
       serviceDate = initial.rows[0].service_date;
+      const bookingGroupId = initial.rows[0].booking_group_id;
       await client.query("BEGIN");
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
         `dive-booking:${serviceDate}:${site}`,
@@ -324,10 +326,14 @@ router.patch("/admin/bookings/:bookingId", async (req, res) => {
         }
       }
       await client.query(
-        `UPDATE dive_bookings
-            SET status = 'cancelled', cancelled_at = NOW(), updated_at = NOW()
-          WHERE id = $1`,
-        [params.data.bookingId],
+        bookingGroupId
+          ? `UPDATE dive_bookings
+                SET status = 'cancelled', cancelled_at = NOW(), updated_at = NOW()
+              WHERE booking_group_id = $1 AND status <> 'cancelled'`
+          : `UPDATE dive_bookings
+                SET status = 'cancelled', cancelled_at = NOW(), updated_at = NOW()
+              WHERE id = $1 AND status <> 'cancelled'`,
+        [bookingGroupId ?? params.data.bookingId],
       );
       await client.query("COMMIT");
     } catch (error) {
