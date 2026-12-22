@@ -105,6 +105,7 @@ export async function createCheckoutSession(args: {
   siteLabel: string;
   activityLabel: string;
   appUrl: string;
+  bookingIds?: string[];
 }): Promise<Stripe.Checkout.Session> {
   const stripe = await getUncachableStripeClient();
   const success = new URL(`${args.appUrl}/confirmation`);
@@ -123,6 +124,7 @@ export async function createCheckoutSession(args: {
       bookingId: args.bookingId,
       siteLabel: args.siteLabel,
       activityLabel: args.activityLabel,
+      ...(args.bookingIds?.length ? { bookingIds: args.bookingIds.join(",") } : {}),
     },
     success_url: success.toString(),
     cancel_url: cancel.toString(),
