@@ -911,94 +911,160 @@ async function refundLateOrInvalidPayment(
   );
 }
 
+async function readBookingGroup(
+  client: PoolClient,
+  bookingGroupId: string,
+  lock = false,
+) {
+  const result = await client.query<BookingRow>(
+    \`SELECT b.id, b.booking_group_id, b.slot_id, b.option_id, b.status, b.participant_count,
+            b.total_cents, b.checkout_session_id, b.payment_intent_id,
+            b.access_token_hash, b.hold_expires_at,
+            s.service_date::text, s.site, s.start_time::text,
+            o.activity, o.training_program, o.price_cents, o.capacity,
+            o.duration_minutes, o.minimum_age,
+            CASE WHEN o.training_program IS NULL
+              THEN CASE o.activity
+                WHEN 'baptism' THEN 'Baptême de plongée'
+                WHEN 'snorkeling' THEN 'Randonnée palmée'
+                WHEN 'exploration' THEN 'Exploration · matériel inclus'
+                ELSE 'Formation'
+              END
+              ELSE CASE o.training_program
+                WHEN 'decouverte' THEN 'Stage Découverte'
+                WHEN 'pe12' THEN 'Plongeur encadré 12 m – forfait 2 plongées'
+                WHEN 'pe12-to-n1' THEN '3 plongées après PE12 vers Niveau 1'
+                WHEN 'niveau1' THEN 'Niveau 1 – forfait 5 plongées'
+                ELSE 'Plongée Technique'
+              END
+            END AS activity_label
+       FROM dive_bookings b
+       JOIN dive_slots s ON s.id = b.slot_id
+       JOIN dive_slot_options o ON o.id = b.option_id
+      WHERE b.booking_group_id = $1
+      ORDER BY s.start_time
+      \${lock ? "FOR UPDATE OF b" : ""}\`,
+    [bookingGroupId],
+  );
+  return result.rows;
+}
+
 async function settlePaidSession(
   bookingId: string,
   session: Stripe.Checkout.Session,
 ) {
   const client = await pool.connect();
   let booking: BookingRow | null = null;
+  let groupBookings: BookingRow[] = [];
   let status: BookingStatus = "pending";
   let refundNeeded = false;
   let markFailedAfterRefund = false;
+  let affectedIds: string[] = [bookingId];
+
   try {
     await client.query("BEGIN");
     booking = await readBooking(client, bookingId);
     if (!booking) throw new BookingError("Réservation inconnue.", 404);
     await lockServiceDay(client, booking.site, booking.service_date);
-    booking = await readBooking(client, bookingId, true);
-    if (!booking) throw new BookingError("Réservation inconnue.", 404);
-    if (booking.status === "confirmed") {
-      await client.query("COMMIT");
-      return { booking, status: "confirmed" as const };
+
+    if (booking.booking_group_id) {
+      groupBookings = await readBookingGroup(client, booking.booking_group_id, true);
+    } else {
+      const locked = await readBooking(client, bookingId, true);
+      groupBookings = locked ? [locked] : [];
     }
-    if (booking.status === "cancelled") {
+    if (!groupBookings.length) throw new BookingError("Réservation inconnue.", 404);
+    booking = groupBookings.find((item) => item.id === bookingId) ?? groupBookings[0]!;
+    affectedIds = groupBookings.map((item) => item.id);
+
+    if (groupBookings.every((item) => item.status === "confirmed")) {
+      await client.query("COMMIT");
+      return { booking, status: "confirmed" as const, bookings: groupBookings };
+    }
+
+    if (groupBookings.some((item) => item.status === "cancelled")) {
       refundNeeded = session.payment_status === "paid";
       status = "cancelled";
       await client.query("COMMIT");
     } else if (session.payment_status !== "paid") {
       await client.query("COMMIT");
-      return { booking, status: booking.status };
+      return { booking, status: booking.status, bookings: groupBookings };
     } else {
       const paymentIntentId =
         typeof session.payment_intent === "string"
           ? session.payment_intent
           : (session.payment_intent?.id ?? null);
+      const expectedTotal = groupBookings.reduce(
+        (total, item) => total + item.total_cents,
+        0,
+      );
+      const metadataIds = (session.metadata?.bookingIds ?? "")
+        .split(",")
+        .filter(Boolean)
+        .sort();
+      const expectedIds = [...affectedIds].sort();
+      const metadataMatches =
+        metadataIds.length === expectedIds.length &&
+        metadataIds.every((id, index) => id === expectedIds[index]);
       const paymentMatches =
         session.metadata?.bookingId === booking.id &&
         session.client_reference_id === booking.id &&
-        session.amount_total === booking.total_cents &&
+        metadataMatches &&
+        session.amount_total === expectedTotal &&
         session.currency === "eur";
 
+      const allPending = groupBookings.every((item) => item.status === "pending");
       const active = await getActiveDayBookings(
         client,
         booking.service_date,
         booking.site,
-        booking.id,
+        affectedIds,
       );
-      const sameSlot = active.filter(
-        (candidate) => candidate.slot_id === booking!.slot_id,
-      );
-      const usedSeats = sameSlot.reduce(
-        (total, candidate) => total + candidate.participant_count,
-        0,
-      );
-      const requestedStart = minutesFromTime(booking.start_time);
-      const requestedEnd = endMinutes(
-        booking.start_time,
-        booking.duration_minutes,
-      );
-      const hasOverlap = active.some((candidate) => {
-        if (candidate.slot_id === booking!.slot_id) return false;
-        return overlaps(
-          requestedStart,
-          requestedEnd,
-          minutesFromTime(candidate.start_time),
-          endMinutes(candidate.start_time, candidate.duration_minutes),
-        );
-      });
-      const fits =
-        paymentMatches &&
-        booking.status === "pending" &&
-        booking.capacity !== null &&
-        usedSeats + booking.participant_count <= booking.capacity &&
-        !hasOverlap &&
-        !sameSlot.some(
-          (candidate) => candidate.option_id !== booking!.option_id,
-        );
+      let schedulesFit = true;
 
-      if (!fits) {
+      for (const item of groupBookings) {
+        const sameSlot = active.filter(
+          (candidate) => candidate.slot_id === item.slot_id,
+        );
+        const usedSeats = sameSlot.reduce(
+          (total, candidate) => total + candidate.participant_count,
+          0,
+        );
+        const requestedStart = minutesFromTime(item.start_time);
+        const requestedEnd = endMinutes(item.start_time, item.duration_minutes);
+        const hasOverlap = active.some((candidate) =>
+          overlaps(
+            requestedStart,
+            requestedEnd,
+            minutesFromTime(candidate.start_time),
+            endMinutes(candidate.start_time, candidate.duration_minutes),
+          ),
+        );
+        const fits =
+          item.capacity !== null &&
+          usedSeats + item.participant_count <= item.capacity &&
+          !hasOverlap &&
+          !sameSlot.some((candidate) => candidate.option_id !== item.option_id);
+        if (!fits) {
+          schedulesFit = false;
+          break;
+        }
+      }
+
+      if (!paymentMatches || !allPending || !schedulesFit) {
         refundNeeded = true;
-        markFailedAfterRefund =
-          booking.status === "pending" || booking.status === "expired";
+        markFailedAfterRefund = groupBookings.some(
+          (item) => item.status === "pending" || item.status === "expired",
+        );
         status = "failed";
       } else {
         status = "confirmed";
         await client.query(
-          `UPDATE dive_bookings
+          \`UPDATE dive_bookings
               SET status = 'confirmed', payment_intent_id = $1,
                   confirmed_at = NOW(), updated_at = NOW()
-            WHERE id = $2 AND status = 'pending'`,
-          [paymentIntentId, booking.id],
+            WHERE id = ANY($2::uuid[]) AND status = 'pending'\`,
+          [paymentIntentId, affectedIds],
         );
       }
     }
@@ -1015,10 +1081,10 @@ async function settlePaidSession(
       await refundLateOrInvalidPayment(bookingId, session);
       if (markFailedAfterRefund) {
         await pool.query(
-          `UPDATE dive_bookings
+          \`UPDATE dive_bookings
               SET status = 'failed', updated_at = NOW()
-            WHERE id = $1 AND status IN ('pending', 'expired')`,
-          [bookingId],
+            WHERE id = ANY($1::uuid[]) AND status IN ('pending', 'expired')\`,
+          [affectedIds],
         );
       }
     } catch (error) {
@@ -1031,7 +1097,8 @@ async function settlePaidSession(
       );
     }
   }
-  return { booking, status, refundNeeded };
+
+  return { booking, status, refundNeeded, bookings: groupBookings };
 }
 
 export async function confirmBookingPayment(args: {
