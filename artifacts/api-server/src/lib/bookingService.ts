@@ -920,7 +920,7 @@ async function refundLateOrInvalidPayment(
   const stripe = await getUncachableStripeClient();
   await stripe.refunds.create(
     { payment_intent: paymentIntent },
-    { idempotencyKey: `dive-refund-${bookingId}` },
+    { idempotencyKey: `dive-refund-payment-${paymentIntent}` },
   );
 }
 
