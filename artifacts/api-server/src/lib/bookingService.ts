@@ -877,8 +877,8 @@ export async function createGroupedBaptismHold(args: {
     });
     if (!session.url) throw new Error("Stripe did not return a checkout URL.");
     await pool.query(
-      "UPDATE dive_bookings SET checkout_session_id = $1, updated_at = NOW() WHERE id = $2 AND status = 'pending'",
-      [session.id, bookingIds[0]],
+      "UPDATE dive_bookings SET checkout_session_id = $1, updated_at = NOW() WHERE booking_group_id = $2 AND status = 'pending'",
+      [session.id, bookingGroupId],
     );
     return {
       bookingId: bookingIds[0],
@@ -917,7 +917,7 @@ async function readBookingGroup(
   lock = false,
 ) {
   const result = await client.query<BookingRow>(
-    \`SELECT b.id, b.booking_group_id, b.slot_id, b.option_id, b.status, b.participant_count,
+    `SELECT b.id, b.booking_group_id, b.slot_id, b.option_id, b.status, b.participant_count,
             b.total_cents, b.checkout_session_id, b.payment_intent_id,
             b.access_token_hash, b.hold_expires_at,
             s.service_date::text, s.site, s.start_time::text,
@@ -943,7 +943,7 @@ async function readBookingGroup(
        JOIN dive_slot_options o ON o.id = b.option_id
       WHERE b.booking_group_id = $1
       ORDER BY s.start_time
-      \${lock ? "FOR UPDATE OF b" : ""}\`,
+      ${lock ? "FOR UPDATE OF b" : ""}`,
     [bookingGroupId],
   );
   return result.rows;
@@ -1060,10 +1060,10 @@ async function settlePaidSession(
       } else {
         status = "confirmed";
         await client.query(
-          \`UPDATE dive_bookings
+          `UPDATE dive_bookings
               SET status = 'confirmed', payment_intent_id = $1,
                   confirmed_at = NOW(), updated_at = NOW()
-            WHERE id = ANY($2::uuid[]) AND status = 'pending'\`,
+            WHERE id = ANY($2::uuid[]) AND status = 'pending'`,
           [paymentIntentId, affectedIds],
         );
       }
@@ -1081,9 +1081,9 @@ async function settlePaidSession(
       await refundLateOrInvalidPayment(bookingId, session);
       if (markFailedAfterRefund) {
         await pool.query(
-          \`UPDATE dive_bookings
+          `UPDATE dive_bookings
               SET status = 'failed', updated_at = NOW()
-            WHERE id = ANY($1::uuid[]) AND status IN ('pending', 'expired')\`,
+            WHERE id = ANY($1::uuid[]) AND status IN ('pending', 'expired')`,
           [affectedIds],
         );
       }
